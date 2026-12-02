@@ -5,6 +5,7 @@ import { t } from '../../i18n/uk';
 
 import { memo, useCallback, useEffect, useRef } from 'react';
 import { getColumnTypeCategory, type CellEditState } from './useDataGrid';
+import { dateInputValue, fieldInputKind, isValidNumericDraft } from './fieldInput';
 
 // =============================================================================
 // Cell Renderer
@@ -127,15 +128,16 @@ export const EditableCell = memo(function EditableCell({
   onCancel,
   onMoveToNextCell,
 }: EditableCellProps) {
-  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement>(null);
+  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(null);
   const typeCategory = getColumnTypeCategory(columnType);
+  const inputKind = fieldInputKind(columnType);
   const isMultiline = typeof value === 'string' && (value.includes('\n') || value.length > 50);
 
   // Focus input when entering edit mode
   useEffect(() => {
     if (isEditing && inputRef.current) {
       inputRef.current.focus();
-      inputRef.current.select();
+      if ('select' in inputRef.current && typeof inputRef.current.select === 'function') inputRef.current.select();
     }
   }, [isEditing]);
 
@@ -183,14 +185,32 @@ export const EditableCell = memo(function EditableCell({
   );
 
   if (!isEditing) {
+    if (inputKind === 'boolean' && value !== null) {
+      const stored = String(value).toLowerCase();
+      if (stored === '1' || stored === 'true') return <span>{t('Yes')}</span>;
+      if (stored === '0' || stored === 'false') return <span>{t('No')}</span>;
+    }
     return <CellRenderer value={value} />;
   }
 
   const currentValue = editState?.currentValue ?? '';
   const isDirty = editState?.isDirty ?? false;
 
+  if (inputKind === 'boolean') {
+    return <div className="edit-input-container absolute inset-0 z-10">
+      <select ref={inputRef as React.RefObject<HTMLSelectElement>} value={currentValue === 'true' ? '1' : currentValue === 'false' ? '0' : currentValue}
+        onChange={(e) => onUpdateValue(e.target.value)} onKeyDown={handleKeyDown} onBlur={handleBlur}
+        aria-label={t('Yes/No')} className="w-full h-full px-1 border-2 rounded border-blue-500 bg-white"
+        data-testid="edit-boolean-select">
+        <option value="">{t('NULL')}</option>
+        <option value="1">{t('Yes')}</option>
+        <option value="0">{t('No')}</option>
+      </select>
+    </div>;
+  }
+
   // Use textarea for multiline content
-  if (isMultiline) {
+  if (isMultiline && inputKind === 'text') {
     return (
       <div className="edit-input-container absolute inset-0 z-10">
         <textarea
@@ -212,9 +232,15 @@ export const EditableCell = memo(function EditableCell({
     <div className="edit-input-container absolute inset-0 z-10">
       <input
         ref={inputRef as React.RefObject<HTMLInputElement>}
-        type="text"
-        value={currentValue}
-        onChange={(e) => onUpdateValue(e.target.value)}
+        type={inputKind === 'date' || inputKind === 'datetime-local' ? inputKind : 'text'}
+        value={inputKind === 'date' || inputKind === 'datetime-local' ? dateInputValue(currentValue, inputKind) : currentValue}
+        onChange={(e) => {
+          if (inputKind !== 'number' || isValidNumericDraft(e.target.value, columnType)) {
+            onUpdateValue(e.target.value);
+          } else {
+            e.currentTarget.value = currentValue;
+          }
+        }}
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
         className={`w-full h-full px-1 border-2 rounded ${
