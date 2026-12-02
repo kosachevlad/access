@@ -203,7 +203,7 @@ export function Sidebar({
 
   return (
     <aside
-      className="bg-white border-r border-navy-200 flex shrink-0"
+      className="h-full max-w-[85vw] bg-white border-r border-navy-200 flex shrink-0"
       style={{ width: sidebarWidth }}
       data-testid="sidebar"
     >
