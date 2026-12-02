@@ -75,6 +75,8 @@ export interface DesignerColumnDraft {
   type: string;
   /** Is primary key */
   isPrimaryKey: boolean;
+  /** INTEGER PRIMARY KEY AUTOINCREMENT */
+  autoincrement?: boolean;
   /** Is NOT NULL */
   isNotNull: boolean;
   /** Is UNIQUE */
