@@ -104,7 +104,7 @@ function App() {
   const storageStatus = useStorageStatus();
 
   // UI State
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => window.matchMedia('(max-width: 639px)').matches);
   const [newDbDialogOpen, setNewDbDialogOpen] = useState(false);
   const [activeView, setActiveView] = useState<ActiveView>({ type: 'welcome' });
   const [pendingView, setPendingView] = useState<ActiveView | null>(null);
@@ -1076,7 +1076,7 @@ function App() {
   return (
     <>
       <UpdateBanner />
-      <div ref={appFocusTrapRef} className="h-screen flex flex-col bg-navy-50 text-navy-900">
+      <div ref={appFocusTrapRef} className="h-dvh min-w-0 flex flex-col bg-navy-50 text-navy-900">
         {/* Banners */}
         {isReadOnly && <ReadOnlyBanner />}
         {storageStatus === 'quota_exceeded' && (
@@ -1087,20 +1087,20 @@ function App() {
         )}
 
         {/* Header */}
-        <header className="h-12 bg-white border-b border-navy-200 flex items-center px-4 gap-4 shrink-0">
+        <header className="bg-white border-b border-navy-200 flex flex-wrap items-center gap-1.5 px-2 py-2 sm:min-h-12 sm:px-4 sm:gap-4 shrink-0">
           {/* Logo */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <div className="w-5 h-5 bg-navy-600 rounded-sm" />
             <span className="font-semibold text-sm tracking-tight">{t("SQLite Editor")}</span>
           </div>
 
           {/* Divider */}
-          <div className="w-px h-6 bg-navy-200" />
+          <div className="hidden sm:block w-px h-6 bg-navy-200" />
 
           {/* Sidebar Toggle */}
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="p-1.5 text-navy-500 hover:bg-navy-100 rounded transition-colors"
+            className="min-h-11 min-w-11 p-2 text-navy-500 hover:bg-navy-100 rounded transition-colors"
             aria-label={t("Toggle sidebar")}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1109,7 +1109,7 @@ function App() {
           </button>
 
           {/* Actions */}
-          <div className="flex items-center gap-1">
+          <div className="order-last flex w-full items-center gap-1 overflow-x-auto sm:order-none sm:w-auto">
             <OpenDatabaseButton onFileSelect={handleSqliteImport} />
             <button
               onClick={() => setNewDbDialogOpen(true)}
@@ -1119,14 +1119,14 @@ function App() {
               {t("New Database")}</button>
           </div>
 
-          <div className="flex-1" />
+          <div className="flex-1 min-w-0" />
 
           {/* View Tabs (when database is active) */}
           {activeDbId && (
-            <div className="flex items-center gap-1 bg-navy-100 rounded-lg p-0.5">
+            <div className="order-last w-full min-w-0 overflow-x-auto flex items-center gap-1 bg-navy-100 rounded-lg p-0.5 sm:order-none sm:w-auto">
               <button
                 onClick={handleOpenSqlTab}
-                className={`px-3 py-1 text-sm font-medium rounded-md transition-colors ${
+                className={`shrink-0 px-3 py-2 text-sm font-medium rounded-md transition-colors ${
                   activeView.type === 'sql'
                     ? 'bg-white text-navy-900 shadow-sm'
                     : 'text-navy-600 hover:text-navy-900'
@@ -1178,7 +1178,7 @@ function App() {
           )}
 
           {/* Right actions */}
-          <div className="flex items-center gap-2">
+          <div className="order-last flex w-full items-center gap-1 overflow-x-auto sm:order-none sm:w-auto sm:gap-2">
             {activeDbId && (
               <>
                 <button
@@ -1213,17 +1213,33 @@ function App() {
         </header>
 
         {/* Main Content */}
-        <div className="flex-1 flex overflow-hidden">
+        <div className="relative flex-1 flex min-h-0 overflow-hidden">
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              className="fixed inset-0 z-30 bg-navy-950/40 sm:hidden"
+              aria-label={t("Close sidebar")}
+              onClick={() => setSidebarCollapsed(true)}
+            />
+          )}
           {/* Sidebar */}
+          <div className={`sm:contents ${sidebarCollapsed ? 'hidden' : 'fixed inset-y-0 left-0 z-40 flex pt-0 sm:static sm:z-auto'}`}>
           <Sidebar
             collapsed={sidebarCollapsed}
             onOpenDatabase={handleSelectDatabase}
-            onSelectTable={handleSelectTable}
-            onSelectView={handleSelectView}
+            onSelectTable={(dbName, tableName) => {
+              handleSelectTable(dbName, tableName);
+              if (window.innerWidth < 640) setSidebarCollapsed(true);
+            }}
+            onSelectView={(dbName, viewName) => {
+              handleSelectView(dbName, viewName);
+              if (window.innerWidth < 640) setSidebarCollapsed(true);
+            }}
           />
+          </div>
 
           {/* Main Area */}
-          <main className="flex-1 flex flex-col overflow-hidden bg-navy-50">
+          <main className="min-w-0 flex-1 flex flex-col overflow-hidden bg-navy-50">
             {renderMainContent()}
           </main>
         </div>
