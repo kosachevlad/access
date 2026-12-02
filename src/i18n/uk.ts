@@ -92,6 +92,7 @@ export const uk: Record<string, string> = {
   'tables allowed': 'таблиць дозволено',
   'tables': 'таблиць',
   'Save status:': 'Стан збереження:',
+  'Close sidebar': 'Закрити меню',
   'join': 'зв’язок',
   'Clear': 'Очистити',
   'Select column...': 'Виберіть поле…',
@@ -399,6 +400,8 @@ export const uk: Record<string, string> = {
 };
 
 export function t(label: string): string {
+  // Keep upstream English E2E assertions usable in their dedicated test build.
+  if (import.meta.env.VITE_E2E_ENGLISH === 'true') return label;
   return uk[label] ?? label;
 }
 
