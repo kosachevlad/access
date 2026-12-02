@@ -45,6 +45,7 @@ function buildColumnDefinitions(
     unique: col.isUnique && !col.isPrimaryKey,
     defaultValue: col.defaultValue ?? undefined,
     primaryKey: !useTablePk && col.isPrimaryKey ? 1 : undefined,
+    autoincrement: !useTablePk && col.isPrimaryKey && col.autoincrement,
     generatedType: col.generated ?? undefined,
     generatedAs: col.generatedExpression ?? undefined,
   }));
@@ -160,6 +161,7 @@ export function TableDesignerView({
             unique: col.unique,
             defaultValue: col.defaultValue ?? null,
             primaryKey: col.primaryKey,
+            autoincrement: col.autoincrement,
             generatedAs: col.generatedAs,
             generatedType: col.generatedType,
           })),
