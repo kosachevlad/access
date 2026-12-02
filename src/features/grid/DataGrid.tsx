@@ -654,6 +654,8 @@ export const DataGrid = memo(function DataGrid({
     return tableInfo.columns.filter((col) => {
       // Skip generated columns
       if (col.generated !== null) return false;
+      // SQLite fills an INTEGER PRIMARY KEY automatically, even when it is NOT NULL.
+      if (col.pk > 0 && col.type.toUpperCase() === 'INTEGER') return false;
       // Include columns that are NOT NULL and have no default
       if (col.notnull && col.dfltValue === null) return true;
       return false;
