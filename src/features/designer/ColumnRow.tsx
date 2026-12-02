@@ -220,8 +220,12 @@ export const ColumnRow = memo(function ColumnRow({
 
   // Handle type change
   const handleTypeChange = useCallback(
-    (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
-      onChange(column.id, { type: e.target.value });
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      if (e.target.value === 'AUTONUMBER') {
+        onChange(column.id, { type: 'INTEGER', isPrimaryKey: true, isNotNull: true, autoincrement: true, defaultValue: null });
+      } else {
+        onChange(column.id, { type: e.target.value, autoincrement: false });
+      }
     },
     [column.id, onChange]
   );
@@ -239,6 +243,7 @@ export const ColumnRow = memo(function ColumnRow({
   const handlePkToggle = useCallback(() => {
     const newIsPrimaryKey = !column.isPrimaryKey;
     const updates: Partial<DesignerColumnDraft> = { isPrimaryKey: newIsPrimaryKey };
+    if (!newIsPrimaryKey) updates.autoincrement = false;
     // Auto-set NOT NULL when enabling PK
     if (newIsPrimaryKey && !column.isNotNull) {
       updates.isNotNull = true;
@@ -347,25 +352,32 @@ export const ColumnRow = memo(function ColumnRow({
         )}
       </div>
 
-      {/* Type select/input */}
+      {/* Access-friendly types backed by SQLite declarations */}
       <div className="relative">
-        <input
-          type="text"
-          value={column.type}
+        <select
+          value={column.autoincrement ? 'AUTONUMBER' : column.type}
           onChange={handleTypeChange}
           disabled={isInputDisabled}
-          placeholder={t("Type")}
-          list={`column-types-${column.id}`}
-          className={`w-28 px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+          aria-label={t('Type')}
+          className={`w-44 max-w-[45vw] px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${
             isInputDisabled ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'
           }`}
           data-testid={`column-type-${column.id}`}
-        />
-        <datalist id={`column-types-${column.id}`}>
-          {COMMON_COLUMN_TYPES.map((type) => (
-            <option key={type} value={type} />
-          ))}
-        </datalist>
+        >
+          {!COMMON_COLUMN_TYPES.includes(column.type) && !column.autoincrement &&
+            <option value={column.type}>{column.type}</option>}
+          <option value="AUTONUMBER">{t('Autonumber')}</option>
+          <option value="VARCHAR(255)">{t('Short text')}</option>
+          <option value="TEXT">{t('Long text')}</option>
+          <option value="REAL">{t('Number')}</option>
+          <option value="DATETIME">{t('Date and time')}</option>
+          <option value="NUMERIC">{t('Currency')}</option>
+          <option value="BOOLEAN">{t('Yes/No')}</option>
+          <option value="INTEGER">{t('Integer')}</option>
+          <option value="DATE">{t('Date')}</option>
+          <option value="TIME">{t('Time')}</option>
+          <option value="BLOB">{t('Binary data')}</option>
+        </select>
       </div>
 
       {/* Generated column badge */}
