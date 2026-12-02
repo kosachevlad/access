@@ -97,6 +97,7 @@ function generateColumnDef(col: DesignerColumnDraft): string {
 
   if (col.isPrimaryKey) {
     def += ' PRIMARY KEY';
+    if (col.autoincrement) def += ' AUTOINCREMENT';
   }
   if (col.isNotNull && !col.isPrimaryKey) {
     def += ' NOT NULL';
@@ -237,10 +238,13 @@ export function analyzeChanges(
     // Check for constraint changes
     const pkChanged = col.isPrimaryKey !== (originalCol.pk > 0);
     const nnChanged = col.isNotNull !== originalCol.notnull;
+    const autoChanged = Boolean(col.autoincrement) !==
+      (originalCol.pk > 0 && originalCol.type.toUpperCase() === 'INTEGER' &&
+        new RegExp(`(?:"${originalCol.name.replace(/"/g, '""')}"|${originalCol.name})\\s+INTEGER\\s+PRIMARY\\s+KEY\\s+AUTOINCREMENT`, 'i').test(existingTable.createSql));
     // Note: isUnique requires checking indexes, simplified here
     const defaultChanged = col.defaultValue !== originalCol.dfltValue;
 
-    if (pkChanged || nnChanged || defaultChanged) {
+    if (pkChanged || nnChanged || defaultChanged || autoChanged) {
       result.constraintChanges.push(col.originalName!);
     }
 
@@ -275,11 +279,11 @@ export function analyzeChanges(
       // Check if we can use simple ALTER TABLE
       const canUseAlter = result.columnsToAdd.every((col) => {
         // SQLite ALTER TABLE ADD COLUMN has restrictions:
-        // - Cannot have PRIMARY KEY (unless INTEGER PRIMARY KEY)
+        // - Cannot add a PRIMARY KEY to an existing table
         // - Cannot have UNIQUE constraint
         // - DEFAULT must be constant (not expression)
         // - Cannot be generated
-        if (col.isPrimaryKey && col.type.toUpperCase() !== 'INTEGER') return false;
+        if (col.isPrimaryKey) return false;
         if (col.isUnique) return false;
         if (col.generated) return false;
         return true;
