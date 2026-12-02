@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local env
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test coverage
+coverage/
+
+# Lighthouse CI artifacts (regenerated)
+.lighthouseci/
+
+# Performance test results (regenerated)
+e2e/perf/results/
+
+# Temporary files
+*.tmp
+*.temp
+
+playwright-report/                                                                                                                                                                                                                                                                             
+test-results/
+
+# Ralph tracking (regenerated)
+.ralph-task-tracking.json
+progress.txt
+learnings.md
+
+# Local beads (regenerated)
+.beads/
+
+# Local tooling / scratch artifacts
+.claude/
+artifacts/
+reference-specs/
+to_send/
+to_send_v2/
+tasks/

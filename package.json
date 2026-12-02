@@ -1,0 +1,99 @@
+{
+  "name": "wasm-sqlite-editor",
+  "private": true,
+  "version": "1.3.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "build:analyze": "ANALYZE=true vite build",
+    "preview": "vite preview",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest --watch",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:perf": "playwright test --project=perf",
+    "size": "size-limit",
+    "size:check": "size-limit --json"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.0",
+    "@codemirror/commands": "^6.10.1",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/language": "^6.12.1",
+    "@codemirror/state": "^6.5.4",
+    "@codemirror/view": "^6.39.11",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@journeyapps/wa-sqlite": "^1.4.1",
+    "@tanstack/react-table": "^8.20.6",
+    "@tanstack/react-virtual": "^3.11.2",
+    "@types/papaparse": "^5.5.2",
+    "@xyflow/react": "^12.10.0",
+    "papaparse": "^5.5.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.0.10"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@eslint/js": "^9.39.2",
+    "@playwright/test": "^1.58.0",
+    "@size-limit/file": "^12.0.0",
+    "@size-limit/preset-app": "^12.0.0",
+    "@tailwindcss/postcss": "^4.1.18",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "@vitest/coverage-v8": "^4.0.18",
+    "autoprefixer": "^10.4.23",
+    "eslint": "^9.39.2",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "jsdom": "^27.4.0",
+    "postcss": "^8.5.6",
+    "rollup-plugin-visualizer": "^6.0.5",
+    "size-limit": "^12.0.0",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.54.0",
+    "vite": "^5.4.11",
+    "vite-plugin-pwa": "^1.2.0",
+    "vitest": "^4.0.18"
+  },
+  "size-limit": [
+    {
+      "name": "Startup JS bundle",
+      "path": [
+        "dist/assets/index-*.js",
+        "dist/assets/worker-*.js"
+      ],
+      "limit": "200 KB"
+    },
+    {
+      "name": "Main chunk (gzip)",
+      "path": "dist/assets/index-*.js",
+      "limit": "100 KB",
+      "gzip": true
+    },
+    {
+      "name": "Worker chunk (gzip)",
+      "path": "dist/assets/worker-*.js",
+      "limit": "80 KB",
+      "gzip": true
+    },
+    {
+      "name": "Total CSS",
+      "path": "dist/assets/*.css",
+      "limit": "50 KB"
+    }
+  ]
+}
