@@ -98,7 +98,8 @@ export const AddRowDialog = memo(function AddRowDialog({
   // Check if there are generated columns
   const hasGeneratedColumns = allColumns.some((col) => col.generated !== null);
   const editableColumns = useMemo(
-    () => allColumns.filter((col) => col.generated === null),
+    () => allColumns.filter((col) => col.generated === null &&
+      !(col.pk > 0 && col.type.toUpperCase() === 'INTEGER')),
     [allColumns]
   );
   const requiredColumnNames = useMemo(
