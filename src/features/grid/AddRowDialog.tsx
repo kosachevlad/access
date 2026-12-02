@@ -11,6 +11,7 @@ import { t } from '../../i18n/uk';
 import { memo, useState, useCallback, useEffect, useRef, useMemo } from 'react';
 import type { ColumnInfo } from '../../types';
 import { getColumnTypeCategory } from './useDataGrid';
+import { fieldInputKind, isValidNumericDraft, parseFieldNumber } from './fieldInput';
 import { useFocusTrap } from '../../shared/hooks/useFocusTrap';
 
 // =============================================================================
@@ -41,15 +42,7 @@ export interface AddRowDialogProps {
 /**
  * Get input type for a column type
  */
-function getInputType(columnType: string): 'text' | 'number' | 'checkbox' {
-  const category = getColumnTypeCategory(columnType);
-  if (category === 'numeric') return 'number';
-
-  const upperType = columnType.toUpperCase().split('(')[0].trim();
-  if (upperType === 'BOOLEAN') return 'checkbox';
-
-  return 'text';
-}
+const getInputType = fieldInputKind;
 
 /**
  * Parse input value based on column type
@@ -59,10 +52,11 @@ function parseValue(value: string, columnType: string): unknown {
     return null;
   }
 
+  if (fieldInputKind(columnType) === 'boolean') return Number(value);
+
   const category = getColumnTypeCategory(columnType);
   if (category === 'numeric') {
-    const parsed = parseFloat(value);
-    return Number.isNaN(parsed) ? value : parsed;
+    return parseFieldNumber(value, columnType);
   }
 
   return value;
@@ -171,8 +165,16 @@ export const AddRowDialog = memo(function AddRowDialog({
       }
     });
 
+    editableColumns.forEach((col) => {
+      const value = formValues[col.name] ?? '';
+      if (fieldInputKind(col.type) === 'number' && value !== '' && value.toLowerCase() !== 'null' &&
+          parseFieldNumber(value, col.type) === null) {
+        errors[col.name] = t('Enter a valid number');
+      }
+    });
+
     return errors;
-  }, [formValues, requiredColumns]);
+  }, [editableColumns, formValues, requiredColumns]);
 
   const validationErrors = getValidationErrors();
   const isValid = Object.keys(validationErrors).length === 0;
@@ -184,7 +186,7 @@ export const AddRowDialog = memo(function AddRowDialog({
 
       // Mark all fields as touched
       const allTouched: Record<string, boolean> = {};
-      requiredColumns.forEach((col) => {
+      editableColumns.forEach((col) => {
         allTouched[col.name] = true;
       });
       setTouched(allTouched);
@@ -208,7 +210,7 @@ export const AddRowDialog = memo(function AddRowDialog({
 
       onSubmit(parsedValues);
     },
-    [editableColumns, formValues, isValid, onSubmit, requiredColumns, requiredColumnNames]
+    [editableColumns, formValues, isValid, onSubmit, requiredColumnNames]
   );
 
   // Handle keyboard events
@@ -291,30 +293,29 @@ export const AddRowDialog = memo(function AddRowDialog({
                   </label>
 
                   <div className="flex gap-2">
-                    {inputType === 'checkbox' ? (
-                      <div className="flex items-center gap-2">
-                        <input
-                          ref={index === 0 ? firstInputRef : undefined}
-                          type="checkbox"
+                    {inputType === 'boolean' ? (
+                      <select
                           id={`field-${col.name}`}
-                          checked={formValues[col.name] === '1' || formValues[col.name] === 'true'}
-                          onChange={(e) => handleChange(col.name, e.target.checked ? '1' : '0')}
+                          value={formValues[col.name] ?? ''}
+                          onChange={(e) => handleChange(col.name, e.target.value)}
                           onBlur={() => handleBlur(col.name)}
-                          className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                          className="flex-1 px-3 py-2 border rounded text-sm border-gray-300 bg-white focus:ring-2 focus:ring-blue-500"
                           disabled={isSubmitting}
                           data-testid={`field-${col.name}`}
-                        />
-                        <span className="text-sm text-gray-600">
-                          {formValues[col.name] === '1' || formValues[col.name] === 'true' ? 'true' : 'false'}
-                        </span>
-                      </div>
+                        >
+                          <option value="">{t('NULL')}</option>
+                          <option value="1">{t('Yes')}</option>
+                          <option value="0">{t('No')}</option>
+                        </select>
                     ) : (
                       <input
                         ref={index === 0 ? firstInputRef : undefined}
                         type={inputType}
                         id={`field-${col.name}`}
                         value={formValues[col.name] ?? ''}
-                        onChange={(e) => handleChange(col.name, e.target.value)}
+                        onChange={(e) => {
+                          if (inputType !== 'number' || isValidNumericDraft(e.target.value, col.type)) handleChange(col.name, e.target.value);
+                        }}
                         onBlur={() => handleBlur(col.name)}
                         placeholder={col.dfltValue ? `Default: ${col.dfltValue}` : undefined}
                         className={`flex-1 px-3 py-2 border rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
@@ -326,7 +327,7 @@ export const AddRowDialog = memo(function AddRowDialog({
                     )}
 
                     {/* NULL button for nullable columns */}
-                    {isNullable && inputType !== 'checkbox' && (
+                    {isNullable && inputType !== 'boolean' && (
                       <button
                         type="button"
                         onClick={() => handleSetNull(col.name)}
