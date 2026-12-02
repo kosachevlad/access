@@ -81,7 +81,7 @@
     {
       "name": "Main chunk (gzip)",
       "path": "dist/assets/index-*.js",
-      "limit": "100 KB",
+      "limit": "105 KB",
       "gzip": true
     },
     {

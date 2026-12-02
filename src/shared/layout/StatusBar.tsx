@@ -268,7 +268,7 @@ export function StatusBar({
           onClick={handleErrorClick}
           disabled={persistenceStatus !== 'error'}
           data-testid="save-status"
-          aria-label={`Стан збереження: ${saveStatus.text}`}
+          aria-label={`${t('Save status:')} ${saveStatus.text}`}
           aria-live="polite"
           aria-atomic="true"
         >

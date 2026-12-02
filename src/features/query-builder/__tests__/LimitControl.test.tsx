@@ -174,7 +174,7 @@ describe('LimitControl', () => {
 
     // Error should be shown (using regex to match locale-independent number format)
     const error = screen.getByTestId('limit-error')
-    expect(error.textContent).toMatch(/Maximum is 1[,.]000[,.]000/)
+    expect(error.textContent).toMatch(/Maximum is 1[\s,.]000[\s,.]000/)
 
     // onLimitChange should NOT be called
     expect(onLimitChange).not.toHaveBeenCalled()
