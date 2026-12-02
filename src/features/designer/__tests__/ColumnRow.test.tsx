@@ -248,7 +248,24 @@ describe('ColumnRow', () => {
       const input = screen.getByTestId('column-type-col-1');
       fireEvent.change(input, { target: { value: 'REAL' } });
 
-      expect(onChange).toHaveBeenCalledWith('col-1', { type: 'REAL' });
+      expect(onChange).toHaveBeenCalledWith('col-1', { type: 'REAL', autoincrement: false });
+    });
+
+    it('offers the Access field types', () => {
+      render(<ColumnRow {...defaultProps} />);
+      const options = screen.getByTestId('column-type-col-1').querySelectorAll('option');
+      expect([...options].map((option) => option.value)).toEqual(expect.arrayContaining([
+        'AUTONUMBER', 'VARCHAR(255)', 'TEXT', 'REAL', 'DATETIME', 'NUMERIC', 'BOOLEAN',
+      ]));
+    });
+
+    it('makes autonumber an integer primary key', () => {
+      const onChange = vi.fn();
+      render(<ColumnRow {...defaultProps} onChange={onChange} />);
+      fireEvent.change(screen.getByTestId('column-type-col-1'), { target: { value: 'AUTONUMBER' } });
+      expect(onChange).toHaveBeenCalledWith('col-1', {
+        type: 'INTEGER', isPrimaryKey: true, isNotNull: true, autoincrement: true, defaultValue: null,
+      });
     });
   });
 
