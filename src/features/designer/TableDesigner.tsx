@@ -95,6 +95,8 @@ function tableInfoToColumns(tableInfo: TableInfo): DesignerColumnDraft[] {
     name: col.name,
     type: col.type || 'TEXT',
     isPrimaryKey: col.pk > 0,
+    autoincrement: col.pk > 0 && col.type.toUpperCase() === 'INTEGER' &&
+      new RegExp(`(?:"${col.name.replace(/"/g, '""')}"|${col.name})\\s+INTEGER\\s+PRIMARY\\s+KEY\\s+AUTOINCREMENT`, 'i').test(tableInfo.createSql),
     isNotNull: col.notnull,
     isUnique: false, // Would need to check indexes to determine
     defaultValue: col.dfltValue,
@@ -311,6 +313,7 @@ export function TableDesigner({
           col.name !== orig.name ||
           col.type !== orig.type ||
           col.isPrimaryKey !== orig.isPrimaryKey ||
+          Boolean(col.autoincrement) !== Boolean(orig.autoincrement) ||
           col.isNotNull !== orig.isNotNull ||
           col.isUnique !== orig.isUnique ||
           col.defaultValue !== orig.defaultValue
