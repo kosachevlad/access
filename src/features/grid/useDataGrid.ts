@@ -19,6 +19,7 @@ import {
 } from '@tanstack/react-table';
 import type { TableInfo, ColumnInfo } from '../../types';
 import { quoteIdentifier, escapeLikePattern, getEscapeClause } from '../../core/sql/helpers';
+import { fieldInputKind, parseFieldNumber } from './fieldInput';
 
 export { escapeLikePattern as escapeLike };
 
@@ -714,11 +715,13 @@ export function useDataGrid(options: UseDataGridOptions): UseDataGridResult {
       const typeCategory = getColumnTypeCategory(column.type);
       if (editState.currentValue === '' || editState.currentValue.toLowerCase() === 'null') {
         newValue = null;
+      } else if (fieldInputKind(column.type) === 'boolean') {
+        if (editState.currentValue !== '1' && editState.currentValue !== '0') return false;
+        newValue = Number(editState.currentValue);
       } else if (typeCategory === 'numeric') {
-        const parsed = parseFloat(editState.currentValue);
-        if (!Number.isNaN(parsed)) {
-          newValue = parsed;
-        }
+        const parsed = parseFieldNumber(editState.currentValue, column.type);
+        if (parsed === null) return false;
+        newValue = parsed;
       }
     }
 
