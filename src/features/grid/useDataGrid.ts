@@ -698,9 +698,11 @@ export function useDataGrid(options: UseDataGridOptions): UseDataGridResult {
   /**
    * Commit the current edit (save)
    */
-  const commitEdit = useCallback(async (): Promise<boolean> => {
+  const commitEdit = useCallback(async (selectedValue?: string): Promise<boolean> => {
     if (!editState) return false;
-    if (!editState.isDirty) {
+    const currentValue = selectedValue ?? editState.currentValue;
+    const originalString = editState.originalValue === null ? '' : String(editState.originalValue);
+    if (currentValue === originalString) {
       // No changes, just exit edit mode
       setEditState(null);
       onEditStateChange?.(false);
@@ -709,17 +711,17 @@ export function useDataGrid(options: UseDataGridOptions): UseDataGridResult {
 
     // Parse the value based on column type
     const column = tableInfo?.columns.find((c) => c.name === editState.columnName);
-    let newValue: CellValue = editState.currentValue;
+    let newValue: CellValue = currentValue;
 
     if (column) {
       const typeCategory = getColumnTypeCategory(column.type);
-      if (editState.currentValue === '' || editState.currentValue.toLowerCase() === 'null') {
+      if (currentValue === '' || currentValue.toLowerCase() === 'null') {
         newValue = null;
       } else if (fieldInputKind(column.type) === 'boolean') {
-        if (editState.currentValue !== '1' && editState.currentValue !== '0') return false;
-        newValue = Number(editState.currentValue);
+        if (currentValue !== '1' && currentValue !== '0') return false;
+        newValue = Number(currentValue);
       } else if (typeCategory === 'numeric') {
-        const parsed = parseFieldNumber(editState.currentValue, column.type);
+        const parsed = parseFieldNumber(currentValue, column.type);
         if (parsed === null) return false;
         newValue = parsed;
       }
