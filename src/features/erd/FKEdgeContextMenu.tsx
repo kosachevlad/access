@@ -99,7 +99,7 @@ export function FKEdgeContextMenu({
               ? 'text-navy-400 cursor-not-allowed'
               : 'text-navy-700 hover:bg-navy-50'
           }`}
-          title={isReadOnly ? 'Database is read-only' : 'Edit foreign key actions'}
+          title={t(isReadOnly ? 'Database is read-only' : 'Edit foreign key actions')}
           data-testid="fk-context-menu-edit"
         >
           <svg
@@ -127,7 +127,7 @@ export function FKEdgeContextMenu({
               ? 'text-navy-400 cursor-not-allowed'
               : 'text-red-600 hover:bg-red-50'
           }`}
-          title={isReadOnly ? 'Database is read-only' : 'Delete foreign key'}
+          title={t(isReadOnly ? 'Database is read-only' : 'Delete foreign key')}
           data-testid="fk-context-menu-delete"
         >
           <svg
