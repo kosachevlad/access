@@ -24,16 +24,22 @@ describe('validateColumnName', () => {
   });
 
   describe('space validation', () => {
-    it('rejects name with spaces', () => {
-      const result = validateColumnName('my column');
-      expect(result.valid).toBe(false);
-      expect(result.error).toContain('spaces');
+    it('accepts internal spaces and common apostrophes', () => {
+      expect(validateColumnName('Назва книги')).toEqual({ valid: true });
+      expect(validateColumnName("Ім'я автора")).toEqual({ valid: true });
+      expect(validateColumnName('Ім’я автора')).toEqual({ valid: true });
+      expect(validateColumnName('Імʼя автора')).toEqual({ valid: true });
+    });
+
+    it('rejects spaces at the edges', () => {
+      expect(validateColumnName(' Назва').valid).toBe(false);
+      expect(validateColumnName('Назва ').valid).toBe(false);
     });
 
     it('rejects name with tab', () => {
       const result = validateColumnName('my\tcolumn');
       expect(result.valid).toBe(false);
-      expect(result.error).toContain('spaces');
+      expect(result.error).toContain('apostrophes');
     });
   });
 
