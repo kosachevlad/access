@@ -410,8 +410,10 @@ export const uk: Record<string, string> = {
   'At least one column is required': 'Додайте хоча б одне поле',
   'Column name is required': 'Введіть назву поля',
   'Column name cannot contain spaces': 'Назва поля не може містити пробілів',
+  'Column name cannot start or end with a space': 'Назва поля не може починатися або закінчуватися пробілом',
   'Column name must start with a letter or underscore': 'Назва поля має починатися з літери або підкреслення',
   'Column name can only contain letters, numbers, and underscores': 'У назві поля дозволено літери, цифри й підкреслення',
+  'Column name can only contain letters, numbers, spaces, apostrophes, and underscores': 'У назві поля дозволено літери, цифри, пробіли, апострофи й підкреслення',
   'A column with this name already exists': 'Поле з такою назвою вже існує',
 };
 
