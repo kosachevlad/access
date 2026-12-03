@@ -354,7 +354,7 @@ export function StatusBar({
       <div className="flex-1" />
 
       {/* Right section: Database info */}
-      <div className="flex items-center gap-3 text-navy-500">
+      <div className="hidden sm:flex items-center gap-3 text-navy-500">
         {/* File size */}
         {dbFileSize !== null && dbFileSize !== undefined && (
           <span data-testid="db-file-size" title={t("Database file size")}>
