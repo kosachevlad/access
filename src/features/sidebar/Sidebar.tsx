@@ -14,7 +14,7 @@ import { t } from '../../i18n/uk';
  */
 
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { useDatabases, useDatabaseStore } from '../../store';
+import { useDatabases, useDatabaseStore, useIsReadOnly } from '../../store';
 import { DBTree } from './DBTree';
 import { useResizable } from '../../shared/hooks/useResizable';
 import { ResizeHandle } from '../../shared/components/ResizeHandle';
@@ -49,6 +49,8 @@ export interface SidebarProps {
   onSelectView?: (dbName: string, viewName: string) => void;
   /** Callback when an index is selected */
   onSelectIndex?: (dbName: string, indexName: string) => void;
+  onDbContextAction?: (action: import('./DBTree').DBContextAction, dbName: string) => void;
+  onSchemaContextAction?: (dbName: string, action: import('./TableItem').SchemaContextAction, itemType: import('./TableItem').SchemaItemType, itemName: string) => void;
 }
 
 export function Sidebar({
@@ -57,9 +59,12 @@ export function Sidebar({
   onSelectTable,
   onSelectView,
   onSelectIndex,
+  onDbContextAction,
+  onSchemaContextAction,
 }: SidebarProps) {
   const databases = useDatabases();
   const activeDbId = useDatabaseStore((state) => state.activeDbId);
+  const isReadOnly = useIsReadOnly();
   const [searchInput, setSearchInput] = useState('');
   const [debouncedFilter, setDebouncedFilter] = useState('');
   const [expandedDbs, setExpandedDbs] = useState<Set<string>>(new Set());
@@ -279,6 +284,7 @@ export function Sidebar({
                   database={db}
                   isExpanded={expandedDbs.has(db.name)}
                   isActive={isActive}
+                  isReadOnly={isActive && isReadOnly}
                   // Per PRD US-012: filter only applies to active DB schema
                   searchFilter={isActive ? searchFilter : ''}
                   onToggleExpand={() => handleToggleExpand(db.name)}
@@ -289,6 +295,10 @@ export function Sidebar({
                   onSelectView={(viewName) => handleSelectView(db.name, viewName)}
                   onSelectIndex={(indexName) =>
                     handleSelectIndex(db.name, indexName)
+                  }
+                  onDbContextAction={onDbContextAction}
+                  onSchemaContextAction={(action, itemType, itemName) =>
+                    onSchemaContextAction?.(db.name, action, itemType, itemName)
                   }
                 />
               );
