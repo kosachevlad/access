@@ -617,10 +617,10 @@ describe('generateSelectQuery', () => {
       expect(result.sql).toContain('"utilisateurs"')
     })
 
-    it('handles column name with spaces', () => {
+    it('handles column names with spaces and apostrophes', () => {
       const state: QueryBuilderState = {
         tables: [
-          { name: 'users', alias: 't1', selectedColumns: ['first name'], allColumns: ['id', 'first name'] },
+          { name: 'users', alias: 't1', selectedColumns: ["Ім'я автора", 'Назва книги'], allColumns: ['id', "Ім'я автора", 'Назва книги'] },
         ],
         joins: [],
         whereConditions: [],
@@ -631,7 +631,8 @@ describe('generateSelectQuery', () => {
 
       const result = generateSelectQuery(state)
 
-      expect(result.sql).toContain('"first name"')
+      expect(result.sql).toContain('"Ім\'я автора"')
+      expect(result.sql).toContain('"Назва книги"')
     })
 
     it('handles zero limit as no limit', () => {
