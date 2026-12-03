@@ -71,6 +71,8 @@ export const uk: Record<string, string> = {
   'Yes': 'Так',
   'No': 'Ні',
   'Enter a valid number': 'Введіть коректне число',
+  'Open calendar': 'Відкрити календар',
+  'Save date': 'Зберегти дату',
   'Integer': 'Ціле число',
   'Date': 'Дата',
   'Time': 'Час',
