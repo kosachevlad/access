@@ -145,7 +145,7 @@ export const EditableCell = memo(function EditableCell({
   // Handle keyboard events
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key === 'Enter' && !e.shiftKey && inputKind !== 'boolean' && !nativePicker) {
         e.preventDefault();
         onCommit();
       } else if (e.key === 'Escape') {
@@ -160,7 +160,7 @@ export const EditableCell = memo(function EditableCell({
         });
       }
     },
-    [onCommit, onCancel, onMoveToNextCell]
+    [inputKind, nativePicker, onCommit, onCancel, onMoveToNextCell]
   );
 
   // Handle blur (click outside)
