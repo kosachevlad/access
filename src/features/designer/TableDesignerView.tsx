@@ -308,15 +308,15 @@ export function TableDesignerView({
   ]);
 
   return (
-    <div className="flex flex-col h-full" data-testid="table-designer-view">
+    <div className="flex flex-col flex-1 h-full min-h-0 overflow-hidden" data-testid="table-designer-view">
       {applyError && (
         <div className="px-4 py-2 text-sm text-red-700 bg-red-50 border-b border-red-200" data-testid="designer-error">
           {applyError}
         </div>
       )}
 
-      <div className={`flex-1 flex ${isEditing ? 'overflow-hidden' : ''}`}>
-        <div className={`${isEditing ? 'lg:flex-[3]' : 'flex-1'} min-w-0 flex-1 min-h-0 overflow-auto`}>
+      <div className="flex-1 min-h-0 flex overflow-hidden">
+        <div className={`${isEditing ? 'lg:flex-[3]' : 'flex-1'} min-w-0 flex-1 min-h-0 overflow-hidden`}>
           <TableDesigner
             isReadOnly={isReadOnly}
             existingTable={existingTable}
