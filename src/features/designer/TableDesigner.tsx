@@ -489,11 +489,11 @@ export function TableDesigner({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col h-full bg-gray-50"
+      className="flex flex-col h-full min-h-0 overflow-hidden bg-gray-50"
       data-testid="table-designer"
     >
       {/* Header */}
-      <div className="px-4 py-3 border-b bg-white">
+      <div className="shrink-0 px-4 py-3 border-b bg-white">
         <h2 className="text-lg font-semibold text-gray-900">
           {isEditing ? t('Edit Table') : t('Create Table')}
         </h2>
@@ -504,7 +504,7 @@ export function TableDesigner({
       </div>
 
       {/* Table Name */}
-      <div className="px-4 py-3 border-b bg-white">
+      <div className="shrink-0 px-4 py-3 border-b bg-white">
         <label
           htmlFor="table-name-input"
           className="block text-sm font-medium text-gray-700 mb-1"
@@ -539,7 +539,7 @@ export function TableDesigner({
       </div>
 
       {/* Columns Section */}
-      <div className="flex-1 min-h-0 overflow-auto px-4 py-3">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3" data-testid="designer-fields-scroll">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-medium text-gray-700">{t("Columns")}</h3>
           <button
@@ -601,7 +601,7 @@ export function TableDesigner({
       </div>
 
       {/* Footer */}
-      <div className="px-4 py-3 border-t bg-white flex justify-between items-center">
+      <div className="shrink-0 px-4 py-3 border-t bg-white flex justify-between items-center">
         <div className="text-sm text-gray-500">
           {isDirty && (
             <span className="text-amber-600" data-testid="dirty-indicator">
