@@ -12,6 +12,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
+import { t } from '../../i18n/uk';
 
 export interface ContextMenuItem {
   /** Unique identifier for the item */
@@ -231,7 +232,7 @@ export function ContextMenu({
                 {item.icon}
               </span>
             )}
-            <span className="flex-1">{item.label}</span>
+            <span className="flex-1">{t(item.label)}</span>
 
             {/* Disabled tooltip */}
             {item.disabled && item.disabledTooltip && hoveredDisabledId === item.id && (
@@ -240,7 +241,7 @@ export function ContextMenu({
                 role="tooltip"
                 data-testid={`${testIdPrefix}-tooltip-${item.id}`}
               >
-                {item.disabledTooltip}
+                {t(item.disabledTooltip)}
               </div>
             )}
           </div>
