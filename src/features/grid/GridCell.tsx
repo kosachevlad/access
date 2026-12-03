@@ -113,7 +113,7 @@ interface EditableCellProps {
   editState: CellEditState | null;
   isEditing: boolean;
   onUpdateValue: (value: string) => void;
-  onCommit: () => Promise<boolean>;
+  onCommit: (value?: string) => Promise<boolean>;
   onCancel: () => void;
   onMoveToNextCell?: () => void;
 }
@@ -131,6 +131,7 @@ export const EditableCell = memo(function EditableCell({
   const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(null);
   const typeCategory = getColumnTypeCategory(columnType);
   const inputKind = fieldInputKind(columnType);
+  const nativePicker = inputKind === 'date' || inputKind === 'datetime-local';
   const isMultiline = typeof value === 'string' && (value.includes('\n') || value.length > 50);
 
   // Focus input when entering edit mode
@@ -165,6 +166,8 @@ export const EditableCell = memo(function EditableCell({
   // Handle blur (click outside)
   const handleBlur = useCallback(
     (e: React.FocusEvent) => {
+      // Native popovers may move focus without leaving the cell.
+      if (inputKind === 'boolean' || nativePicker) return;
       const relatedTarget = e.relatedTarget as HTMLElement | null;
       const stayingInGrid = relatedTarget?.closest('[data-testid="data-grid"]');
       if (stayingInGrid) {
@@ -181,7 +184,7 @@ export const EditableCell = memo(function EditableCell({
         }, 0);
       }
     },
-    [onCommit]
+    [inputKind, nativePicker, onCommit]
   );
 
   if (!isEditing) {
@@ -199,7 +202,7 @@ export const EditableCell = memo(function EditableCell({
   if (inputKind === 'boolean') {
     return <div className="edit-input-container absolute inset-0 z-10">
       <select ref={inputRef as React.RefObject<HTMLSelectElement>} value={currentValue === 'true' ? '1' : currentValue === 'false' ? '0' : currentValue}
-        onChange={(e) => onUpdateValue(e.target.value)} onKeyDown={handleKeyDown} onBlur={handleBlur}
+        onChange={(e) => { onUpdateValue(e.target.value); void onCommit(e.target.value); }} onKeyDown={handleKeyDown}
         aria-label={t('Yes/No')} className="w-full h-full px-1 border-2 rounded border-blue-500 bg-white"
         data-testid="edit-boolean-select">
         <option value="">{t('NULL')}</option>
@@ -229,7 +232,7 @@ export const EditableCell = memo(function EditableCell({
   }
 
   return (
-    <div className="edit-input-container absolute inset-0 z-10">
+    <div className="edit-input-container absolute inset-0 z-10 flex bg-white">
       <input
         ref={inputRef as React.RefObject<HTMLInputElement>}
         type={inputKind === 'date' || inputKind === 'datetime-local' ? inputKind : 'text'}
@@ -243,12 +246,26 @@ export const EditableCell = memo(function EditableCell({
         }}
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
-        className={`w-full h-full px-1 border-2 rounded ${
+        className={`${nativePicker ? 'min-w-0 flex-1' : 'w-full'} h-full px-1 border-2 rounded ${
           isDirty ? 'bg-yellow-50 border-yellow-400' : 'border-blue-500'
         }`}
         inputMode={typeCategory === 'numeric' ? 'decimal' : 'text'}
         data-testid="edit-input"
       />
+      {nativePicker && <>
+        <button type="button" className="h-full px-1 border border-blue-500 text-blue-700 bg-white"
+          aria-label={t('Open calendar')} title={t('Open calendar')}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            const input = inputRef.current as HTMLInputElement | null;
+            if (input?.showPicker) input.showPicker();
+            else input?.focus();
+          }} data-testid="open-date-picker">▦</button>
+        <button type="button" className="h-full px-1 border border-blue-500 text-blue-700 bg-white"
+          aria-label={t('Save date')} title={t('Save date')}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => void onCommit()} data-testid="save-date">✓</button>
+      </>}
     </div>
   );
 });
