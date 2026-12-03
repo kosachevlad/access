@@ -18,7 +18,7 @@ import { t } from '../../i18n/uk';
  */
 
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
-import { ColumnRow, SQLITE_RESERVED_WORDS } from './ColumnRow';
+import { ColumnRow, SQLITE_RESERVED_WORDS, validateColumnName } from './ColumnRow';
 import { extractGeneratedExpressionFromCreateSql } from '../../core/db/generated-columns';
 import type { DesignerColumnDraft, TableInfo } from '../../types';
 
@@ -85,6 +85,18 @@ function createEmptyColumn(): DesignerColumnDraft {
     isUnique: false,
     defaultValue: null,
     isExisting: false,
+  };
+}
+
+/** First field in a new table, ready to generate record identifiers. */
+function createInitialColumn(): DesignerColumnDraft {
+  return {
+    ...createEmptyColumn(),
+    name: 'Ідентифікатор',
+    type: 'INTEGER',
+    isPrimaryKey: true,
+    isNotNull: true,
+    autoincrement: true,
   };
 }
 
@@ -184,11 +196,11 @@ function validateForm(
     errors.columns = 'At least one column is required';
   }
 
-  // Validate each column has a name
+  // Validate new or renamed columns; preserve imported names that were not edited.
   columns.forEach((col) => {
-    if (!col.name.trim()) {
-      errors[`column-${col.id}`] = 'Column name is required';
-    }
+    if (col.isExisting && col.name === col.originalName) return;
+    const result = validateColumnName(col.name);
+    if (!result.valid) errors[`column-${col.id}`] = result.error ?? 'Column name is required';
   });
 
   // Check for duplicate column names
@@ -224,7 +236,7 @@ export function TableDesigner({
   // Form state
   const [tableName, setTableName] = useState('');
   const tableNameInputRef = useRef<HTMLInputElement | null>(null);
-  const [columns, setColumns] = useState<DesignerColumnDraft[]>(() => [createEmptyColumn()]);
+  const [columns, setColumns] = useState<DesignerColumnDraft[]>(() => [createInitialColumn()]);
   const initializedTableRef = useRef<string | null>(null);
   const tableNameEditedRef = useRef(false);
   const columnsEditedRef = useRef(false);
@@ -280,7 +292,7 @@ export function TableDesigner({
     }
 
     if (didInitRef.current) {
-      const emptyCol = createEmptyColumn();
+      const emptyCol = createInitialColumn();
       initializedTableRef.current = null;
       tableNameEditedRef.current = false;
       columnsEditedRef.current = false;
