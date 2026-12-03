@@ -23,6 +23,7 @@ import { NewDatabaseDialog } from './shared/components/NewDatabaseDialog';
 import { ConfirmDialog } from './shared/components/ConfirmDialog';
 import { Welcome } from './features/welcome/Welcome';
 import { Sidebar } from './features/sidebar';
+import type { DBContextAction, SchemaContextAction, SchemaItemType } from './features/sidebar';
 import type { GridEditActions } from './features/grid/DataGrid';
 import { ImportDialog } from './features/import/ImportDialog';
 import { StatusBar } from './shared/layout/StatusBar';
@@ -38,7 +39,9 @@ import {
   useStorageStatus,
   loadRegistry,
   createDb,
+  deleteDb,
   openDb,
+  renameDb,
   closeDb,
   refreshSchema,
   refreshSizeWarning,
@@ -112,11 +115,18 @@ function App() {
   const [lastViewSelection, setLastViewSelection] = useState<string | null>(null);
   const [sqlInitialValue, setSqlInitialValue] = useState<string | undefined>(undefined);
   const [sqlEditorKey, setSqlEditorKey] = useState(0);
+  const [tableRevision, setTableRevision] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [importError, setImportError] = useState<string | null>(null);
   const [importDialogOpen, setImportDialogOpen] = useState(false);
   const [importDialogFile, setImportDialogFile] = useState<File | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [contextError, setContextError] = useState<string | null>(null);
+  const [pendingContextAction, setPendingContextAction] = useState<
+    | { kind: 'schema'; action: 'truncate' | 'drop'; dbName: string; itemType: SchemaItemType; itemName: string }
+    | { kind: 'database'; action: 'delete'; dbName: string }
+    | null
+  >(null);
   const [showQuotaModal, setShowQuotaModal] = useState(false);
   const [showPersistenceModal, setShowPersistenceModal] = useState(false);
   const [quotaModalShownForDb, setQuotaModalShownForDb] = useState<string | null>(null);
@@ -788,19 +798,19 @@ function App() {
     [activeDbId]
   );
 
-  const handleExportDb = useCallback(async () => {
-    if (!activeDbId) return;
+  const handleExportDb = useCallback(async (dbName = activeDbId) => {
+    if (!dbName) return;
     const client = workerClientRef.current;
     if (!client) {
       setExportError('Worker not initialized');
       return;
     }
     try {
-      const blob = await client.exportDb(activeDbId);
+      const blob = await client.exportDb(dbName);
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `${activeDbId}.sqlite`;
+      link.download = `${dbName}.sqlite`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -809,6 +819,97 @@ function App() {
       setExportError(err instanceof Error ? err.message : 'Failed to export database');
     }
   }, [activeDbId]);
+
+  const handleDbContextAction = useCallback(async (action: DBContextAction, dbName: string) => {
+    try {
+      if (action === 'open') {
+        await handleSelectDatabase(dbName);
+      } else if (action === 'refresh') {
+        if (dbName !== activeDbId && !(await handleSelectDatabase(dbName))) return;
+        await refreshSchema();
+      } else if (action === 'export') {
+        await handleExportDb(dbName);
+      } else if (action === 'rename') {
+        const newName = window.prompt('Нова назва бази даних', dbName)?.trim();
+        if (!newName || newName === dbName) return;
+        const validation = validateDbName(newName);
+        if (!validation.valid) throw new Error(t(validation.error ?? 'Invalid name'));
+        if (!isNameAvailable(newName, databases.map((db) => db.name))) throw new Error(t('A database with this name already exists'));
+        await renameDb(dbName, newName);
+      } else if (action === 'delete') {
+        setPendingContextAction({ kind: 'database', action, dbName });
+      }
+    } catch (error) {
+      setContextError(error instanceof Error ? error.message : String(error));
+    }
+  }, [activeDbId, databases, handleSelectDatabase, handleExportDb]);
+
+  const handleSchemaContextAction = useCallback(async (dbName: string, action: SchemaContextAction, itemType: SchemaItemType, itemName: string) => {
+    try {
+      if (action === 'view-data') {
+        if (itemType === 'view') await handleSelectView(dbName, itemName);
+        else await handleSelectTable(dbName, itemName);
+        return;
+      }
+      if (dbName !== activeDbId && !(await handleSelectDatabase(dbName))) return;
+      if (action === 'design') {
+        if (!(await confirmNavigation('open table designer'))) return;
+        setLastTableSelection(itemName);
+        setLastViewSelection(null);
+        setActiveView({ type: 'designer', tableName: itemName });
+      } else if (action === 'copy-create' || action === 'edit-definition') {
+        const client = workerClientRef.current;
+        if (!client) throw new Error('Worker not initialized');
+        const result = await client.query('SELECT sql FROM sqlite_master WHERE name = ? AND type = ?', [itemName, itemType]);
+        const sql = result.rows[0]?.[0];
+        if (typeof sql !== 'string') throw new Error('SQL визначення не знайдено');
+        if (action === 'copy-create') await navigator.clipboard.writeText(sql);
+        else {
+          if (!(await confirmNavigation('open SQL editor'))) return;
+          setSqlInitialValue(sql);
+          setSqlEditorKey((key) => key + 1);
+          setActiveView({ type: 'sql' });
+        }
+      } else if (action === 'truncate' || action === 'drop') {
+        setPendingContextAction({ kind: 'schema', action, dbName, itemType, itemName });
+      }
+    } catch (error) {
+      setContextError(error instanceof Error ? error.message : String(error));
+    }
+  }, [activeDbId, handleSelectDatabase, handleSelectTable, handleSelectView, confirmNavigation]);
+
+  const confirmContextAction = useCallback(async () => {
+    const pending = pendingContextAction;
+    if (!pending) return;
+    setPendingContextAction(null);
+    try {
+      if (pending.kind === 'database') {
+        await deleteDb(pending.dbName);
+        return;
+      }
+      if (pending.dbName !== useDatabaseStore.getState().activeDbId) {
+        await openDb(pending.dbName);
+      }
+      const client = workerClientRef.current;
+      if (!client) throw new Error('Worker not initialized');
+      const quotedName = `"${pending.itemName.replace(/"/g, '""')}"`;
+      if (pending.action === 'truncate') await client.exec(`DELETE FROM ${quotedName}`);
+      else if (pending.itemType === 'table') await client.dropTable(pending.itemName);
+      else await client.exec(`DROP ${pending.itemType.toUpperCase()} ${quotedName}`);
+      await refreshSchema();
+      if (pending.action === 'drop') {
+        setLastTableSelection(null);
+        setLastViewSelection(null);
+        setActiveView({ type: 'sql' });
+      } else {
+        setLastTableSelection(pending.itemName);
+        setTableRevision((revision) => revision + 1);
+        setActiveView({ type: 'table', tableName: pending.itemName });
+      }
+    } catch (error) {
+      setContextError(error instanceof Error ? error.message : String(error));
+    }
+  }, [pendingContextAction]);
 
   // Keyboard shortcuts
   useGlobalShortcutHandlers({
@@ -989,6 +1090,7 @@ function App() {
         return (
           <Suspense fallback={lazyFallback}>
             <TableView
+              key={`${tableName}-${tableRevision}`}
               tableName={tableName}
               viewName={activeView.viewName}
               isReadOnly={isReadOnly}
@@ -1197,7 +1299,7 @@ function App() {
                   data-testid="import-data-input"
                 />
                 <button
-                  onClick={handleExportDb}
+                  onClick={() => { void handleExportDb(); }}
                   className="px-3 py-1.5 text-sm font-medium text-navy-700 hover:bg-navy-100 rounded transition-colors"
                   data-testid="export-db-button"
                 >
@@ -1227,6 +1329,8 @@ function App() {
           <Sidebar
             collapsed={sidebarCollapsed}
             onOpenDatabase={handleSelectDatabase}
+            onDbContextAction={(action, dbName) => { void handleDbContextAction(action, dbName); }}
+            onSchemaContextAction={(dbName, action, itemType, itemName) => { void handleSchemaContextAction(dbName, action, itemType, itemName); }}
             onSelectTable={(dbName, tableName) => {
               handleSelectTable(dbName, tableName);
               if (window.innerWidth < 640) setSidebarCollapsed(true);
@@ -1293,6 +1397,19 @@ function App() {
       />
 
       {/* Import Error Dialog */}
+      {pendingContextAction && (
+        <ConfirmDialog
+          isOpen={true}
+          title={pendingContextAction.kind === 'database' ? 'Видалити базу даних?' : pendingContextAction.action === 'truncate' ? 'Очистити таблицю?' : 'Видалити об’єкт?'}
+          message={pendingContextAction.kind === 'database' ? `Базу «${pendingContextAction.dbName}» буде видалено з цього пристрою.` : pendingContextAction.action === 'truncate' ? `Усі записи таблиці «${pendingContextAction.itemName}» буде видалено.` : `«${pendingContextAction.itemName}» буде видалено з бази даних.`}
+          confirmLabel={pendingContextAction.kind === 'schema' && pendingContextAction.action === 'truncate' ? 'Очистити' : 'Видалити'}
+          onConfirm={() => { void confirmContextAction(); }}
+          onCancel={() => setPendingContextAction(null)}
+        />
+      )}
+      {contextError && (
+        <ConfirmDialog isOpen={true} title="Не вдалося виконати дію" message={contextError} confirmLabel="Гаразд" onConfirm={() => setContextError(null)} onCancel={() => setContextError(null)} />
+      )}
       {importError && (
         <ConfirmDialog
           isOpen={true}
