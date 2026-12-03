@@ -125,9 +125,9 @@ export function validateColumnName(
     return { valid: false, error: 'Column name is required' };
   }
 
-  // Check for spaces
-  if (/\s/.test(trimmed)) {
-    return { valid: false, error: 'Column name cannot contain spaces' };
+  // Spaces are allowed inside Access-style field names, but not at the edges.
+  if (name !== trimmed) {
+    return { valid: false, error: 'Column name cannot start or end with a space' };
   }
 
   // Check for reserved words (case-insensitive)
@@ -140,9 +140,9 @@ export function validateColumnName(
     return { valid: false, error: 'Column name must start with a letter or underscore' };
   }
 
-  // Check valid characters (alphanumeric and underscore only)
-  if (!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(trimmed)) {
-    return { valid: false, error: 'Column name can only contain letters, numbers, and underscores' };
+  // Accept the straight and common Ukrainian apostrophes; SQL identifiers are quoted on use.
+  if (!/^[\p{L}_][\p{L}\p{N}_ '\u2019\u02BC]*$/u.test(trimmed)) {
+    return { valid: false, error: 'Column name can only contain letters, numbers, spaces, apostrophes, and underscores' };
   }
 
   // Check uniqueness (skip if name hasn't changed)
@@ -347,7 +347,7 @@ export const ColumnRow = memo(function ColumnRow({
             data-testid={`column-name-error-${column.id}`}
             role="alert"
           >
-            {displayNameError}
+            {t(displayNameError)}
           </p>
         )}
       </div>
