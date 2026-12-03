@@ -1239,7 +1239,7 @@ function App() {
           </div>
 
           {/* Main Area */}
-          <main className="min-w-0 flex-1 flex flex-col overflow-hidden bg-navy-50">
+          <main className="min-w-0 min-h-0 flex-1 flex flex-col overflow-hidden bg-navy-50">
             {renderMainContent()}
           </main>
         </div>
