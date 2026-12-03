@@ -290,7 +290,7 @@ export const ColumnRow = memo(function ColumnRow({
 
   return (
     <div
-      className={`flex items-center gap-2 p-2 border rounded-lg bg-white transition-all ${
+      className={`flex flex-wrap items-center gap-2 p-2 border rounded-lg bg-white transition-all ${
         disabled ? 'opacity-60' : ''
       } ${showDeleteConfirm ? 'ring-2 ring-red-200' : ''} ${
         isDragging ? 'opacity-50 shadow-lg' : ''
@@ -307,7 +307,7 @@ export const ColumnRow = memo(function ColumnRow({
       {/* Drag Handle */}
       <button
         type="button"
-        className={`w-6 h-6 flex items-center justify-center cursor-grab text-gray-400 hover:text-gray-600 ${
+        className={`w-6 h-6 shrink-0 flex items-center justify-center cursor-grab text-gray-400 hover:text-gray-600 ${
           disabled || isGenerated ? 'opacity-50 cursor-not-allowed' : ''
         }`}
         disabled={disabled || isGenerated}
@@ -321,12 +321,12 @@ export const ColumnRow = memo(function ColumnRow({
       </button>
 
       {/* Index */}
-      <span className="w-6 text-center text-xs text-gray-400 font-mono">
+      <span className="w-6 shrink-0 text-center text-xs text-gray-400 font-mono">
         {index}
       </span>
 
       {/* Name input */}
-      <div className="flex-1 min-w-0 relative">
+      <div className="grow shrink min-w-[10rem] w-[calc(100%-5rem)] xl:w-auto relative">
         <input
           ref={nameInputRef}
           type="text"
@@ -343,7 +343,7 @@ export const ColumnRow = memo(function ColumnRow({
         />
         {displayNameError && (
           <p
-            className="absolute left-0 top-full mt-0.5 text-xs text-red-600 whitespace-nowrap"
+            className="mt-1 text-xs text-red-600 xl:absolute xl:left-0 xl:top-full xl:mt-0.5"
             data-testid={`column-name-error-${column.id}`}
             role="alert"
           >
@@ -353,13 +353,13 @@ export const ColumnRow = memo(function ColumnRow({
       </div>
 
       {/* Access-friendly types backed by SQLite declarations */}
-      <div className="relative">
+      <div className="w-full min-w-0 xl:w-auto">
         <select
           value={column.autoincrement ? 'AUTONUMBER' : column.type}
           onChange={handleTypeChange}
           disabled={isInputDisabled}
           aria-label={t('Type')}
-          className={`w-44 max-w-[45vw] px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+          className={`w-full xl:w-44 px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${
             isInputDisabled ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'
           }`}
           data-testid={`column-type-${column.id}`}
@@ -407,7 +407,7 @@ export const ColumnRow = memo(function ColumnRow({
           onChange={handleDefaultChange}
           disabled={isInputDisabled}
           placeholder={t("Default")}
-          className={`w-20 px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+          className={`w-28 max-w-full xl:w-20 px-2 py-1 text-sm border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 ${
             isInputDisabled ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'
           }`}
           data-testid={`column-default-${column.id}`}
@@ -415,7 +415,7 @@ export const ColumnRow = memo(function ColumnRow({
       )}
 
       {/* Constraint toggles */}
-      <div className="flex gap-1">
+      <div className="flex shrink-0 gap-1">
         {/* Primary Key */}
         <button
           type="button"
