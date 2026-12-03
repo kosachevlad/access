@@ -158,11 +158,13 @@ describe('TableDesigner', () => {
       expect(screen.getByTestId('submit-button')).toHaveTextContent('Create Table');
     });
 
-    it('starts with one empty column', () => {
+    it('starts with an autonumber identifier', () => {
       render(<TableDesigner {...defaultProps} />);
 
       const columnList = screen.getByTestId('column-list');
       expect(columnList.children).toHaveLength(1);
+      expect(columnList.querySelector('input[placeholder="Column name"]')).toHaveValue('Ідентифікатор');
+      expect(columnList.querySelector('select')).toHaveValue('AUTONUMBER');
     });
 
     it('has add column button', () => {
@@ -514,17 +516,18 @@ describe('TableDesigner', () => {
       const columnRow = screen.getByTestId('column-list').children[0];
       const pkButton = columnRow.querySelector('[data-testid^="column-pk-"]');
 
-      expect(pkButton).toHaveClass('bg-gray-50');
+      expect(pkButton).toHaveClass('bg-yellow-100');
 
       fireEvent.click(pkButton!);
 
-      expect(pkButton).toHaveClass('bg-yellow-100');
+      expect(pkButton).toHaveClass('bg-gray-50');
     });
 
     it('can toggle not null', () => {
       render(<TableDesigner {...defaultProps} />);
 
-      const columnRow = screen.getByTestId('column-list').children[0];
+      fireEvent.click(screen.getByTestId('add-column-button'));
+      const columnRow = screen.getByTestId('column-list').children[1];
       const nnButton = columnRow.querySelector('[data-testid^="column-nn-"]');
 
       fireEvent.click(nnButton!);
