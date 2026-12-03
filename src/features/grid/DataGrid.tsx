@@ -481,6 +481,7 @@ export const DataGrid = memo(function DataGrid({
   // Handle cell double-click for editing
   const handleCellDoubleClick = useCallback(
     (rowIndex: number, columnName: string, e: React.MouseEvent) => {
+      if ((e.target as HTMLElement).closest('.edit-input-container')) return;
       const result = startEdit(rowIndex, columnName);
       if (!result.allowed && result.message) {
         // Show tooltip at mouse position
@@ -500,6 +501,7 @@ export const DataGrid = memo(function DataGrid({
 
   // Handle cell click (for focus management)
   const handleCellClick = useCallback((rowIndex: number, colIndex: number, event: React.MouseEvent<HTMLDivElement>) => {
+    if ((event.target as HTMLElement).closest('.edit-input-container')) return;
     setFocusedCell({ row: rowIndex, col: colIndex });
     event.currentTarget.focus();
   }, []);
