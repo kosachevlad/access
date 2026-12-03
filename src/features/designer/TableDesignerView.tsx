@@ -316,7 +316,7 @@ export function TableDesignerView({
       )}
 
       <div className={`flex-1 flex ${isEditing ? 'overflow-hidden' : ''}`}>
-        <div className={`${isEditing ? 'flex-[3]' : 'flex-1'} min-h-0 overflow-auto`}>
+        <div className={`${isEditing ? 'lg:flex-[3]' : 'flex-1'} min-w-0 flex-1 min-h-0 overflow-auto`}>
           <TableDesigner
             isReadOnly={isReadOnly}
             existingTable={existingTable}
@@ -343,7 +343,7 @@ export function TableDesignerView({
         </div>
 
         {isEditing && existingTable && (
-          <div className="flex-[2] border-l border-navy-200 bg-navy-50 overflow-auto">
+          <div className="hidden lg:block lg:flex-[2] min-w-0 border-l border-navy-200 bg-navy-50 overflow-auto">
             <DDLDiffPreview
               existingTable={existingTable}
               columns={draftColumns}
