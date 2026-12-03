@@ -168,7 +168,7 @@ const MAX_NAME_LENGTH = 64;
  * Allowed characters per PRD: alphanumeric, spaces, hyphens, underscores, dots, parentheses
  * No path separators or control characters
  */
-const PRD_ALLOWED_CHARS_REGEX = /^[a-zA-Z0-9 \-_().]+$/;
+const PRD_ALLOWED_CHARS_REGEX = /^[\p{L}\p{N} \-_().]+$/u;
 
 /**
  * Validation error codes for rename operations
