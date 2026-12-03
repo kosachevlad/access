@@ -9,11 +9,13 @@ describe('Ukrainian database names', () => {
     expect(validateTableName('Книги').valid).toBe(true);
     expect(validateColumnName('Автор').valid).toBe(true);
     expect(validateColumnName('Рік_видання').valid).toBe(true);
+    expect(validateColumnName('Назва книги').valid).toBe(true);
+    expect(validateColumnName('Ім’я автора').valid).toBe(true);
   });
 
   it('still rejects unsafe names', () => {
     expect(validateDbName('../Бібліотека').valid).toBe(false);
     expect(validateTableName('Книги;DROP').valid).toBe(false);
-    expect(validateColumnName('Назва книги').valid).toBe(false);
+    expect(validateColumnName('Назва;DROP').valid).toBe(false);
   });
 });
