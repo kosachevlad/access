@@ -147,6 +147,10 @@ function TrashIcon({ className }: { className?: string }) {
 export function getOperatorsForType(type: string): WhereOperator[] {
   const upperType = type.toUpperCase()
 
+  if (upperType === 'BOOLEAN' || upperType === 'BOOL') {
+    return ['=', '<>', 'IS NULL', 'IS NOT NULL']
+  }
+
   // Check for numeric types
   if (
     upperType.includes('INT') ||
@@ -224,7 +228,8 @@ export function buildLikePattern(
  */
 export function generateWhereClause(
   conditions: WhereCondition[],
-  logic: 'AND' | 'OR'
+  logic: 'AND' | 'OR',
+  columns: WhereBuilderColumn[] = []
 ): WhereClauseResult {
   if (conditions.length === 0) {
     return { clause: '', params: [] }
@@ -232,6 +237,15 @@ export function generateWhereClause(
 
   const parts: string[] = []
   const params: unknown[] = []
+
+  const parameterValue = (condition: WhereCondition, value: string): unknown => {
+    const type = columns.find((column) => column.name === condition.column)?.type.toUpperCase()
+    if (type !== 'BOOLEAN' && type !== 'BOOL') return value
+    const normalized = value.trim().toLowerCase()
+    if (['true', 'так', 'yes', '1'].includes(normalized)) return 1
+    if (['false', 'ні', 'no', '0'].includes(normalized)) return 0
+    return value
+  }
 
   for (const condition of conditions) {
     if (!condition.column || !condition.operator) continue
@@ -276,7 +290,7 @@ export function generateWhereClause(
         if (values.length > 0) {
           const placeholders = values.map(() => '?').join(', ')
           parts.push(`${col} ${condition.operator} (${placeholders})`)
-          params.push(...values)
+          params.push(...values.map((value) => parameterValue(condition, value)))
         }
         break
       }
@@ -284,7 +298,7 @@ export function generateWhereClause(
       default:
         // Standard operators: =, <>, <, <=, >, >=
         parts.push(`${col} ${condition.operator} ?`)
-        params.push(condition.value || '')
+        params.push(parameterValue(condition, condition.value || ''))
     }
   }
 
@@ -382,6 +396,12 @@ function ConditionRowComponent({
   const showLikeMode = isLikeOperator(condition.operator)
   const showBetweenTo = isBetweenOperator(condition.operator)
   const showInHint = isInOperator(condition.operator)
+  const isBoolean = ['BOOLEAN', 'BOOL'].includes(selectedColumn?.type.toUpperCase() || '')
+  const booleanValue = ['true', 'так', 'yes', '1'].includes(condition.value.trim().toLowerCase())
+    ? 'True'
+    : ['false', 'ні', 'no', '0'].includes(condition.value.trim().toLowerCase())
+      ? 'False'
+      : condition.value
 
   return (
     <div
@@ -449,6 +469,18 @@ function ConditionRowComponent({
       {/* Value input */}
       {showValue && (
         <div className="flex items-center gap-1 flex-1">
+          {isBoolean ? (
+            <select
+              value={booleanValue}
+              onChange={(e) => onUpdate(condition.id, { value: e.target.value })}
+              className="flex-1 min-w-[100px] px-2 py-1.5 text-sm bg-navy-50 border border-navy-200 rounded focus:outline-none focus:ring-2 focus:ring-navy-600"
+              data-testid={`condition-value-${condition.id}`}
+            >
+              <option value="">{t('Select value...')}</option>
+              <option value="True">{t('Yes')}</option>
+              <option value="False">{t('No')}</option>
+            </select>
+          ) : (
           <input
             type="text"
             value={condition.value}
@@ -457,6 +489,7 @@ function ConditionRowComponent({
             className="flex-1 min-w-[100px] px-2 py-1.5 text-sm bg-navy-50 border border-navy-200 rounded focus:outline-none focus:ring-2 focus:ring-navy-600 focus:border-transparent"
             data-testid={`condition-value-${condition.id}`}
           />
+          )}
 
           {/* BETWEEN "to" value */}
           {showBetweenTo && (
