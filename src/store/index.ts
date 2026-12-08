@@ -733,9 +733,22 @@ export async function deleteDb(id: string): Promise<void> {
  */
 export async function renameDb(id: string, newName: string): Promise<void> {
   const store = useDatabaseStore.getState();
+  const wasActive = store.activeDbId === id;
+
+  // The VFS keeps the open database path in memory. Moving its IndexedDB
+  // metadata while that connection is open leaves subsequent writes pointing
+  // at the old path, where the metadata no longer exists.
+  if (wasActive) {
+    await closeDb();
+  }
 
   // Rename via worker (handles storage rename)
-  await _deps.workerClient.renameDb(id, newName);
+  try {
+    await _deps.workerClient.renameDb(id, newName);
+  } catch (error) {
+    if (wasActive) await openDb(id);
+    throw error;
+  }
 
   // Migrate query history from old name to new name
   migrateHistory(id, newName);
@@ -746,10 +759,8 @@ export async function renameDb(id: string, newName: string): Promise<void> {
   );
   store.setDatabases(updatedDatabases);
 
-  // If this was the active database, update activeDbId without resetting schema
-  if (store.activeDbId === id) {
-    // Use direct set to preserve schema (setActiveDb resets schema to null)
-    useDatabaseStore.setState({ activeDbId: newName });
+  if (wasActive) {
+    await openDb(newName);
   }
 }
 
