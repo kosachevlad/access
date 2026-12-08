@@ -405,7 +405,7 @@ function ConditionRowComponent({
 
   return (
     <div
-      className="flex items-center gap-2 p-2 bg-white rounded border border-navy-200"
+      className="flex flex-wrap items-center gap-2 p-2 bg-white rounded border border-navy-200"
       data-testid={`condition-row-${condition.id}`}
     >
       {/* Logic indicator (AND/OR) */}
@@ -422,7 +422,7 @@ function ConditionRowComponent({
       <select
         value={condition.column}
         onChange={(e) => handleColumnChange(e.target.value)}
-        className="flex-1 min-w-[120px] px-2 py-1.5 text-sm bg-navy-50 border border-navy-200 rounded focus:outline-none focus:ring-2 focus:ring-navy-600 focus:border-transparent"
+        className="flex-1 min-w-[120px] max-w-full px-2 py-1.5 text-sm bg-navy-50 border border-navy-200 rounded focus:outline-none focus:ring-2 focus:ring-navy-600 focus:border-transparent"
         data-testid={`condition-column-${condition.id}`}
       >
         <option value="">{t("Select column...")}</option>
@@ -437,7 +437,7 @@ function ConditionRowComponent({
       <select
         value={condition.operator}
         onChange={(e) => handleOperatorChange(e.target.value as WhereOperator)}
-        className="w-28 px-2 py-1.5 text-sm bg-navy-50 border border-navy-200 rounded focus:outline-none focus:ring-2 focus:ring-navy-600 focus:border-transparent"
+        className="w-24 max-w-full px-2 py-1.5 text-sm bg-navy-50 border border-navy-200 rounded focus:outline-none focus:ring-2 focus:ring-navy-600 focus:border-transparent"
         data-testid={`condition-operator-${condition.id}`}
       >
         {availableOperators.map((op) => (
@@ -468,12 +468,12 @@ function ConditionRowComponent({
 
       {/* Value input */}
       {showValue && (
-        <div className="flex items-center gap-1 flex-1">
+        <div className="flex flex-wrap items-center gap-1 flex-1 min-w-[100px] max-w-full">
           {isBoolean ? (
             <select
               value={booleanValue}
               onChange={(e) => onUpdate(condition.id, { value: e.target.value })}
-              className="flex-1 min-w-[100px] px-2 py-1.5 text-sm bg-navy-50 border border-navy-200 rounded focus:outline-none focus:ring-2 focus:ring-navy-600"
+              className="flex-1 min-w-0 max-w-full px-2 py-1.5 text-sm bg-navy-50 border border-navy-200 rounded focus:outline-none focus:ring-2 focus:ring-navy-600"
               data-testid={`condition-value-${condition.id}`}
             >
               <option value="">{t('Select value...')}</option>
@@ -486,7 +486,7 @@ function ConditionRowComponent({
             value={condition.value}
             onChange={(e) => onUpdate(condition.id, { value: e.target.value })}
             placeholder={showInHint ? 'val1, val2, val3' : 'Value'}
-            className="flex-1 min-w-[100px] px-2 py-1.5 text-sm bg-navy-50 border border-navy-200 rounded focus:outline-none focus:ring-2 focus:ring-navy-600 focus:border-transparent"
+            className="flex-1 min-w-0 max-w-full px-2 py-1.5 text-sm bg-navy-50 border border-navy-200 rounded focus:outline-none focus:ring-2 focus:ring-navy-600 focus:border-transparent"
             data-testid={`condition-value-${condition.id}`}
           />
           )}
