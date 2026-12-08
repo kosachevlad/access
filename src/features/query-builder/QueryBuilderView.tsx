@@ -342,7 +342,7 @@ export function QueryBuilderView({
   );
 
   return (
-    <div className="flex flex-col h-full" data-testid="query-builder-view">
+    <div className="flex flex-col h-full min-h-0 overflow-hidden" data-testid="query-builder-view">
       {error && (
         <div className="px-4 py-2 text-sm text-red-700 bg-red-50 border-b border-red-200" data-testid="query-builder-error">
           {error}
@@ -395,7 +395,7 @@ export function QueryBuilderView({
         data-testid="sql-preview-resize-handle"
       />
 
-      <div className="bg-white" style={{ height: sqlPreviewHeight, flexShrink: 0 }}>
+      <div className="bg-white min-h-0 overflow-hidden" style={{ height: sqlPreviewHeight, maxHeight: 'calc(100% - 160px)', flexShrink: 0 }}>
         {!sqlResult.isValid && (
           <div className="px-4 py-2 text-sm text-amber-700 bg-amber-50 border-b border-amber-200" data-testid="query-builder-warning">
             {t(sqlResult.validationMessage ?? 'Add tables and columns to generate SQL')}
