@@ -1126,18 +1126,24 @@ describe('Database Actions', () => {
       expect(state.databases[0].name).toBe('renamed-db');
     });
 
-    it('should update activeDbId if renaming active database', async () => {
+    it('should close and reopen an active database around rename', async () => {
       // Set up initial state with active database
       const store = useDatabaseStore.getState();
       store.setDatabases([mockDatabase1]);
       store.setActiveDb('test-db-1');
 
       mockWorkerClient.renameDb.mockResolvedValue(undefined);
+      mockWorkerClient.getDbSize.mockResolvedValue({ sizeBytes: 0, storageMode: 'idb' });
+      mockWorkerClient.getSchema.mockResolvedValue(mockSchema);
 
       await renameDb('test-db-1', 'renamed-db');
 
       const state = getState();
       expect(state.activeDbId).toBe('renamed-db');
+      expect(mockWorkerClient.closeDb).toHaveBeenCalledTimes(1);
+      expect(mockWorkerClient.openDb).toHaveBeenCalledWith('renamed-db', { readOnly: false });
+      expect(mockWorkerClient.closeDb.mock.invocationCallOrder[0]).toBeLessThan(mockWorkerClient.renameDb.mock.invocationCallOrder[0]);
+      expect(mockWorkerClient.renameDb.mock.invocationCallOrder[0]).toBeLessThan(mockWorkerClient.openDb.mock.invocationCallOrder[0]);
     });
 
     it('should migrate query history when renaming', async () => {
