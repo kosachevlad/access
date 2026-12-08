@@ -830,6 +830,7 @@ function App() {
       } else if (action === 'export') {
         await handleExportDb(dbName);
       } else if (action === 'rename') {
+        if (!(await confirmNavigation('rename database'))) return;
         const newName = window.prompt('Нова назва бази даних', dbName)?.trim();
         if (!newName || newName === dbName) return;
         const validation = validateDbName(newName);
@@ -842,7 +843,7 @@ function App() {
     } catch (error) {
       setContextError(error instanceof Error ? error.message : String(error));
     }
-  }, [activeDbId, databases, handleSelectDatabase, handleExportDb]);
+  }, [activeDbId, databases, handleSelectDatabase, handleExportDb, confirmNavigation]);
 
   const handleSchemaContextAction = useCallback(async (dbName: string, action: SchemaContextAction, itemType: SchemaItemType, itemName: string) => {
     try {
