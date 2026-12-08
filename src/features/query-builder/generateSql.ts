@@ -11,7 +11,7 @@
 
 import type { JoinConfig } from './QueryBuilder'
 import type { TableBoxNodeType } from './TableBox'
-import type { WhereCondition, WhereClauseResult } from './WhereBuilder'
+import type { WhereBuilderColumn, WhereCondition, WhereClauseResult } from './WhereBuilder'
 import type { SortCondition } from './OrderByBuilder'
 import { generateWhereClause } from './WhereBuilder'
 import { generateOrderByClause } from './OrderByBuilder'
@@ -25,6 +25,7 @@ export interface GenerateSqlOptions {
   joins: JoinConfig[]
   /** WHERE conditions */
   whereConditions: WhereCondition[]
+  whereColumns?: WhereBuilderColumn[]
   /** Logic operator for WHERE conditions */
   whereLogic: 'AND' | 'OR'
   /** Sort conditions for ORDER BY */
@@ -56,6 +57,7 @@ export function generateSql(options: GenerateSqlOptions): GenerateSqlResult {
     tableNodes,
     joins,
     whereConditions,
+    whereColumns,
     whereLogic,
     sortConditions,
     limit,
@@ -174,7 +176,7 @@ export function generateSql(options: GenerateSqlOptions): GenerateSqlResult {
   // Build WHERE clause
   let whereResult: WhereClauseResult = { clause: '', params: [] }
   if (whereConditions.length > 0) {
-    whereResult = generateWhereClause(whereConditions, whereLogic)
+    whereResult = generateWhereClause(whereConditions, whereLogic, whereColumns)
   }
 
   // Build ORDER BY clause
