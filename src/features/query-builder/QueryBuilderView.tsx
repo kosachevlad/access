@@ -243,11 +243,12 @@ export function QueryBuilderView({
       tableNodes: nodes,
       joins,
       whereConditions,
+      whereColumns,
       whereLogic,
       sortConditions,
       limit,
     });
-  }, [nodes, joins, whereConditions, whereLogic, sortConditions, limit]);
+  }, [nodes, joins, whereConditions, whereColumns, whereLogic, sortConditions, limit]);
 
   const previewSql = sqlResult.isValid ? sqlResult.sql : '';
   const previewParams = sqlResult.isValid ? sqlResult.params : [];
