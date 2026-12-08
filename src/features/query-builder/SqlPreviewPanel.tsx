@@ -12,7 +12,7 @@ import { t, pluralUk } from '../../i18n/uk';
  * - Execution time display
  */
 
-import { memo, useState, useCallback, useMemo, useRef } from 'react'
+import { memo, useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import { SqlResultsDisplay, type StatementResult } from '../sql/SqlResultsDisplay'
 import type { QueryResult, SqlError } from '../../types'
 import { formatExecutionTime } from '../../shared/format/time'
@@ -161,7 +161,17 @@ function SqlPreviewPanelComponent({
   const [results, setResults] = useState<StatementResult[]>([])
   const [executionTime, setExecutionTime] = useState<number | null>(null)
   const [copyFeedback, setCopyFeedback] = useState(false)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [panelHeight, setPanelHeight] = useState(0)
   const abortControllerRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    const element = panelRef.current
+    if (!element) return
+    const observer = new ResizeObserver(() => setPanelHeight(element.clientHeight))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
 
   // Handle query execution
   const handleExecute = useCallback(async () => {
@@ -277,20 +287,25 @@ function SqlPreviewPanelComponent({
   // Calculate results height dynamically
   const resultsHeight = useMemo(() => {
     if (results.length === 0) return 0
+    // Reserve space for the toolbar, SQL preview, parameters and execution status.
+    const availableHeight = panelHeight > 0
+      ? Math.max(72, panelHeight - 48 - 56 - (params.length ? 34 : 0) - 30)
+      : 300
     const firstResult = results[0]
     if (firstResult.type === 'select' && firstResult.result) {
       const rowCount = firstResult.result.rows.length
       // Estimate height: header (40px) + rows (32px each) + status bar (28px)
       // Cap at 300px for readability
-      return Math.min(40 + rowCount * 32 + 28, 300)
+      return Math.min(40 + rowCount * 32 + 28, 300, availableHeight)
     }
     // For errors or non-SELECT, use fixed height
-    return 150
-  }, [results])
+    return Math.min(150, availableHeight)
+  }, [results, panelHeight, params.length])
 
   return (
     <div
-      className={`flex flex-col bg-white border border-navy-200 rounded-lg overflow-hidden ${className}`}
+      ref={panelRef}
+      className={`flex flex-col min-h-0 bg-white border border-navy-200 rounded-lg overflow-hidden ${className}`}
       style={{ height }}
       onKeyDown={handleKeyDown}
       data-testid="sql-preview-panel"
@@ -371,7 +386,7 @@ function SqlPreviewPanelComponent({
       </div>
 
       {/* SQL Preview Editor */}
-      <div className="flex-1 min-h-[100px] overflow-hidden">
+      <div className="flex-1 min-h-[56px] overflow-hidden">
         {isGenerating ? (
           <div
             className="flex items-center justify-center h-full text-navy-500"
