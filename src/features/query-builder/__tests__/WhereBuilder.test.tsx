@@ -289,6 +289,23 @@ describe('WhereBuilder', () => {
   })
 
   describe('WHERE clause generation', () => {
+    it('binds Yes/No conditions as SQLite numbers', () => {
+      const columns = [{ name: 't1."Детектив"', type: 'BOOLEAN' }]
+      const yes = generateWhereClause(
+        [{ id: 'yes', column: 't1."Детектив"', operator: '=', value: 'True' }],
+        'AND',
+        columns
+      )
+      const no = generateWhereClause(
+        [{ id: 'no', column: 't1."Детектив"', operator: '=', value: 'Ні' }],
+        'AND',
+        columns
+      )
+
+      expect(yes.params).toEqual([1])
+      expect(no.params).toEqual([0])
+    })
+
     it('generates simple equality condition', () => {
       const conditions: WhereCondition[] = [
         { id: 'cond-1', column: 't1.name', operator: '=', value: 'John' },
