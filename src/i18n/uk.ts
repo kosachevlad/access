@@ -1,5 +1,6 @@
 /** Ukrainian labels for the learner-facing database workflow. */
 export const uk: Record<string, string> = {
+  'Select value...': 'Виберіть значення…',
   'View Data': 'Переглянути записи',
   'Design Table': 'Конструктор таблиці',
   'Copy CREATE Statement': 'Копіювати SQL створення',
