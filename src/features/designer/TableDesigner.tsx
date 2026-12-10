@@ -539,8 +539,7 @@ export function TableDesigner({
       </div>
 
       {/* Columns Section */}
-      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3" data-testid="designer-fields-scroll">
-        <div className="flex items-center justify-between mb-3">
+      <div className="shrink-0 flex items-center justify-between px-4 py-3 bg-gray-50 border-b border-gray-200" data-testid="designer-fields-header">
           <h3 className="text-sm font-medium text-gray-700">{t("Columns")}</h3>
           <button
             type="button"
@@ -554,8 +553,9 @@ export function TableDesigner({
             data-testid="add-column-button"
           >
             {t("+ Add Column")}</button>
-        </div>
+      </div>
 
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3" data-testid="designer-fields-scroll">
         {showColumnError && (
           <p
             className="mb-2 text-sm text-red-600"
