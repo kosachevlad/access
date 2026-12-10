@@ -533,7 +533,7 @@ export function TableDesigner({
             data-testid="table-name-error"
             role="alert"
           >
-            {tableNameError}
+            {t(tableNameError)}
           </p>
         )}
       </div>
