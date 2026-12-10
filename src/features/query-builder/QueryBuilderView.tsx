@@ -29,6 +29,7 @@ import type { QueryBuilderState } from '../../store';
 import { useResizable } from '../../shared/hooks/useResizable';
 import { ResizeHandle } from '../../shared/components/ResizeHandle';
 import type { TableInfo } from '../../types';
+import { MobileQueryBuilder } from './MobileQueryBuilder';
 
 /** Default height for SQL preview panel */
 const SQL_PREVIEW_DEFAULT_HEIGHT = 320;
@@ -59,6 +60,14 @@ export function QueryBuilderView({
   const [tableInfoMap, setTableInfoMap] = useState<Record<string, TableInfo>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isMobile, setIsMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   // Initialize state from saved store or empty defaults
   const [nodes, setNodes] = useState<TableBoxNodeType[]>(() => savedState?.nodes ?? []);
@@ -341,6 +350,12 @@ export function QueryBuilderView({
     [markClean, onDirtyChange, onOpenSql]
   );
 
+  const handleMobileNodesChange = useCallback((nextNodes: TableBoxNodeType[]) => {
+    setNodes(nextNodes);
+    setJoins([]);
+    markDirty();
+  }, [markDirty]);
+
   return (
     <div className="flex flex-col h-full min-h-0 overflow-hidden" data-testid="query-builder-view">
       {error && (
@@ -349,6 +364,23 @@ export function QueryBuilderView({
         </div>
       )}
 
+      {isMobile ? <MobileQueryBuilder
+        tables={tables}
+        tableColumns={tableColumns}
+        nodes={nodes}
+        whereColumns={whereColumns}
+        whereConditions={whereConditions}
+        whereLogic={whereLogic}
+        sortConditions={sortConditions}
+        sql={previewSql}
+        params={previewParams}
+        isValid={sqlResult.isValid}
+        onNodesChange={handleMobileNodesChange}
+        onWhereChange={handleWhereChange}
+        onWhereLogicChange={handleWhereLogicChange}
+        onSortChange={handleSortChange}
+        onExecute={handleExecute}
+      /> : <>
       <div className="flex-1 min-h-0 flex">
         <div className="flex-[3] min-w-0">
           <QueryBuilder
@@ -412,8 +444,10 @@ export function QueryBuilderView({
           height="100%"
         />
       </div>
+      </>}
     </div>
   );
 }
 
 export default QueryBuilderView;
+
