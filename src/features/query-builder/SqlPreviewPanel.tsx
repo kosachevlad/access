@@ -37,6 +37,7 @@ export interface SqlPreviewPanelProps {
   className?: string
   /** Height of the panel (default: 100%) */
   height?: number | string
+  showSql?: boolean
 }
 
 /** Copy icon */
@@ -156,6 +157,7 @@ function SqlPreviewPanelComponent({
   isGenerating = false,
   className = '',
   height = '100%',
+  showSql = true,
 }: SqlPreviewPanelProps) {
   const [isExecuting, setIsExecuting] = useState(false)
   const [results, setResults] = useState<StatementResult[]>([])
@@ -289,18 +291,18 @@ function SqlPreviewPanelComponent({
     if (results.length === 0) return 0
     // Reserve space for the toolbar, SQL preview, parameters and execution status.
     const availableHeight = panelHeight > 0
-      ? Math.max(72, panelHeight - 48 - 56 - (params.length ? 34 : 0) - 30)
+      ? Math.max(72, panelHeight - 48 - (showSql ? 56 + (params.length ? 34 : 0) : 0) - 30)
       : 300
     const firstResult = results[0]
     if (firstResult.type === 'select' && firstResult.result) {
       const rowCount = firstResult.result.rows.length
       // Estimate height: header (40px) + rows (32px each) + status bar (28px)
       // Cap at 300px for readability
-      return Math.min(40 + rowCount * 32 + 28, 300, availableHeight)
+      return showSql ? Math.min(40 + rowCount * 32 + 28, 300, availableHeight) : availableHeight
     }
     // For errors or non-SELECT, use fixed height
     return Math.min(150, availableHeight)
-  }, [results, panelHeight, params.length])
+  }, [results, panelHeight, params.length, showSql])
 
   return (
     <div
@@ -312,7 +314,7 @@ function SqlPreviewPanelComponent({
     >
       {/* Header / Toolbar */}
       <div className="flex items-center gap-2 px-3 py-2 bg-navy-50 border-b border-navy-200 shrink-0">
-        <h4 className="text-sm font-semibold text-navy-700">{t("SQL Preview")}</h4>
+        <h4 className="text-sm font-semibold text-navy-700">{showSql ? t("SQL Preview") : 'Результати запиту'}</h4>
         <div className="flex-1" />
 
         {/* Run button */}
@@ -386,7 +388,7 @@ function SqlPreviewPanelComponent({
       </div>
 
       {/* SQL Preview Editor */}
-      <div className="flex-1 min-h-[56px] overflow-hidden">
+      {showSql && <div className="flex-1 min-h-[56px] overflow-hidden">
         {isGenerating ? (
           <div
             className="flex items-center justify-center h-full text-navy-500"
@@ -408,10 +410,10 @@ function SqlPreviewPanelComponent({
             <pre className="whitespace-pre">{sql}</pre>
           </div>
         )}
-      </div>
+      </div>}
 
       {/* Parameters preview (if any) */}
-      {params.length > 0 && (
+      {showSql && params.length > 0 && (
         <div
           className="px-3 py-2 bg-navy-50 border-t border-navy-200 text-xs font-mono text-navy-600 shrink-0"
           data-testid="params-preview"
@@ -478,3 +480,4 @@ function SqlPreviewPanelComponent({
 export const SqlPreviewPanel = memo(SqlPreviewPanelComponent)
 
 export default SqlPreviewPanel
+
