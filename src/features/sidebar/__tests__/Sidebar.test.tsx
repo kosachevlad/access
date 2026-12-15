@@ -17,6 +17,7 @@ let mockState = {
 vi.mock('../../../store', () => {
   return {
     useDatabases: vi.fn(() => mockState.databases),
+    useIsReadOnly: vi.fn(() => mockState.isReadOnly),
     useDatabaseStore: vi.fn((selector: (state: typeof mockState) => unknown) => selector(mockState)),
   };
 });
@@ -559,3 +560,4 @@ describe('Sidebar', () => {
     });
   });
 });
+
