@@ -79,7 +79,7 @@ function createEmptyColumn(): DesignerColumnDraft {
   return {
     id: generateId(),
     name: '',
-    type: 'TEXT',
+    type: 'VARCHAR(255)',
     isPrimaryKey: false,
     isNotNull: false,
     isUnique: false,
@@ -473,7 +473,7 @@ export function TableDesigner({
       e.preventDefault();
       if (!formValidation.valid || isReadOnly) return;
       const rawName = tableNameInputRef.current?.value ?? tableName;
-      onSubmit?.(rawName.trim(), columns);
+      onSubmit?.(rawName.trim(), columns.map((column) => ({ ...column, name: column.name.trim() })));
     },
     [formValidation.valid, isReadOnly, onSubmit, tableName, columns]
   );
@@ -635,3 +635,4 @@ export function TableDesigner({
 }
 
 export default TableDesigner;
+
