@@ -231,6 +231,7 @@ describe('TableDesigner', () => {
       fireEvent.click(addButton);
 
       expect(columnList.children).toHaveLength(2);
+      expect(screen.getAllByTestId(/column-type-/)[1]).toHaveValue('VARCHAR(255)');
     });
 
     it('new column is added at end', () => {
@@ -461,6 +462,20 @@ describe('TableDesigner', () => {
   });
 
   describe('Form Submission', () => {
+    it('trims field names before submitting a new table', () => {
+      const onSubmit = vi.fn();
+      render(<TableDesigner {...defaultProps} onSubmit={onSubmit} />);
+      fireEvent.change(screen.getByTestId('table-name-input'), { target: { value: 'Книги' } });
+      fireEvent.click(screen.getByTestId('add-column-button'));
+      const field = screen.getAllByPlaceholderText('Column name')[1];
+      fireEvent.change(field, { target: { value: '  Назва книги  ' } });
+      expect(screen.getByTestId('submit-button')).not.toBeDisabled();
+      fireEvent.click(screen.getByTestId('submit-button'));
+      expect(onSubmit).toHaveBeenCalledWith('Книги', expect.arrayContaining([
+        expect.objectContaining({ name: 'Назва книги', type: 'VARCHAR(255)' }),
+      ]));
+    });
+
     it('calls onSubmit with table name and columns', async () => {
       const onSubmit = vi.fn();
       render(<TableDesigner {...defaultProps} onSubmit={onSubmit} />);
@@ -603,3 +618,4 @@ describe('TableDesigner', () => {
     });
   });
 });
+
