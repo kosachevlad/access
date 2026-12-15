@@ -395,8 +395,8 @@ export function QueryBuilderView({
         </div>
 
         <div className="flex-[2] min-w-[320px] border-l border-navy-200 bg-white flex flex-col">
-          <div className="p-4 border-b border-navy-200">
-            <h3 className="text-sm font-semibold text-navy-700">{t("Filters")}</h3>
+          <div className="h-12 px-4 bg-white border-b border-navy-200 flex items-center shrink-0">
+            <h3 className="text-sm font-semibold text-navy-800">{t("Filters")}</h3>
           </div>
           <div className="flex-1 min-h-0 overflow-auto p-4 space-y-6">
             <WhereBuilder
