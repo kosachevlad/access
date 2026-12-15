@@ -31,9 +31,9 @@ describe('validateColumnName', () => {
       expect(validateColumnName('Імʼя автора')).toEqual({ valid: true });
     });
 
-    it('rejects spaces at the edges', () => {
-      expect(validateColumnName(' Назва').valid).toBe(false);
-      expect(validateColumnName('Назва ').valid).toBe(false);
+    it('validates names after trimming spaces at the edges', () => {
+      expect(validateColumnName(' Назва')).toEqual({ valid: true });
+      expect(validateColumnName('Назва ')).toEqual({ valid: true });
     });
 
     it('rejects name with tab', () => {
@@ -163,6 +163,14 @@ describe('ColumnRow', () => {
   });
 
   describe('Name Input', () => {
+    it('trims surrounding spaces when the field loses focus', () => {
+      const onChange = vi.fn();
+      render(<ColumnRow {...defaultProps} column={createColumn({ name: '  Назва книги  ' })} onChange={onChange} />);
+      fireEvent.blur(screen.getByTestId('column-name-col-1'));
+      expect(onChange).toHaveBeenCalledWith('col-1', { name: 'Назва книги' });
+      expect(screen.queryByTestId('column-name-error-col-1')).not.toBeInTheDocument();
+    });
+
     it('renders column name input with value', () => {
       render(<ColumnRow {...defaultProps} />);
       const input = screen.getByTestId('column-name-col-1');
@@ -565,3 +573,4 @@ describe('ColumnRow', () => {
     });
   });
 });
+
