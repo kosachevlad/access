@@ -167,6 +167,11 @@ describe('useDataGrid', () => {
 // =============================================================================
 
 describe('createColumnDefs', () => {
+  it('reads query result aliases containing a dot as literal column names', () => {
+    const columns = createColumnDefs({ ...mockTableInfo, columns: [mockColumn('учні.рік народження', 'REAL')] });
+    expect(columns[0].accessorFn?.({ 'учні.рік народження': 2010 }, 0)).toBe(2010);
+  });
+
   it('generates column definitions from TableInfo', () => {
     const columns = createColumnDefs(mockTableInfo);
 
@@ -1214,3 +1219,4 @@ describe('useDataGrid Edit State', () => {
     expect(result2.current.isReadOnly).toBe(false);
   });
 });
+
