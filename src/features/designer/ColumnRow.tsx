@@ -125,11 +125,6 @@ export function validateColumnName(
     return { valid: false, error: 'Column name is required' };
   }
 
-  // Spaces are allowed inside Access-style field names, but not at the edges.
-  if (name !== trimmed) {
-    return { valid: false, error: 'Column name cannot start or end with a space' };
-  }
-
   // Check for reserved words (case-insensitive)
   if (SQLITE_RESERVED_WORDS.has(trimmed.toUpperCase())) {
     return { valid: false, error: `"${trimmed}" is a SQLite reserved word` };
@@ -211,12 +206,14 @@ export const ColumnRow = memo(function ColumnRow({
   // Validate name on blur
   const handleNameBlur = useCallback(() => {
     onInteract?.();
+    const trimmed = column.name.trim();
+    if (trimmed !== column.name) onChange(column.id, { name: trimmed });
     // The parent (TableDesigner) passes existingColumnNames excluding this column's name,
     // so we can safely check for duplicates without false positives from self-matching.
     // For existing columns, originalName is used to allow keeping the same name.
-    const result = validateColumnName(column.name, existingColumnNames, column.originalName);
+    const result = validateColumnName(trimmed, existingColumnNames, column.originalName);
     setNameError(result.valid ? null : result.error ?? null);
-  }, [column.name, column.originalName, existingColumnNames, onInteract]);
+  }, [column.id, column.name, column.originalName, existingColumnNames, onChange, onInteract]);
 
   // Handle type change
   const handleTypeChange = useCallback(
@@ -511,3 +508,4 @@ export const ColumnRow = memo(function ColumnRow({
 });
 
 export default ColumnRow;
+
