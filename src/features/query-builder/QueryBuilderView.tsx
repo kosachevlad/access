@@ -32,11 +32,11 @@ import type { TableInfo } from '../../types';
 import { MobileQueryBuilder } from './MobileQueryBuilder';
 
 /** Default height for SQL preview panel */
-const SQL_PREVIEW_DEFAULT_HEIGHT = 320;
+const SQL_PREVIEW_DEFAULT_HEIGHT = 420;
 /** Minimum height for SQL preview panel */
-const SQL_PREVIEW_MIN_HEIGHT = 150;
+const SQL_PREVIEW_MIN_HEIGHT = 180;
 /** Maximum height for SQL preview panel */
-const SQL_PREVIEW_MAX_HEIGHT = 600;
+const SQL_PREVIEW_MAX_HEIGHT = 900;
 
 export interface QueryBuilderViewProps {
   /** Whether database is read-only */
@@ -427,7 +427,7 @@ export function QueryBuilderView({
         data-testid="sql-preview-resize-handle"
       />
 
-      <div className="bg-white min-h-0 overflow-hidden" style={{ height: Math.max(sqlPreviewHeight, 420), maxHeight: '65%', flexShrink: 0 }}>
+      <div className="bg-white min-h-0 overflow-hidden" style={{ height: sqlPreviewHeight, maxHeight: 'calc(100% - 180px)', flexShrink: 0 }}>
         {!sqlResult.isValid && (
           <div className="px-4 py-2 text-sm text-amber-700 bg-amber-50 border-b border-amber-200" data-testid="query-builder-warning">
             {t(sqlResult.validationMessage ?? 'Add tables and columns to generate SQL')}
