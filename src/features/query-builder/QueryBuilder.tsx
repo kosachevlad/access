@@ -502,8 +502,10 @@ export function QueryBuilder({
     <div className="h-full w-full flex" data-testid="query-builder">
       {/* Left Panel: Table List */}
       <div className="w-48 bg-white border-r border-navy-200 flex flex-col shrink-0">
-        <div className="p-3 border-b border-navy-200">
-          <h3 className="text-sm font-semibold text-navy-700 mb-2">{t("Tables")}</h3>
+        <div className="h-12 px-4 bg-white border-b border-navy-200 flex items-center shrink-0">
+          <h3 className="text-sm font-semibold text-navy-800">{t("Tables")}</h3>
+        </div>
+        <div className="p-3 border-b border-navy-200 bg-white">
           <div className="relative">
             <svg
               className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-navy-400"
@@ -583,8 +585,8 @@ export function QueryBuilder({
       {/* Right Panel: Canvas Area */}
       <div className="flex-1 flex flex-col">
         {/* Canvas Header */}
-        <div className="h-10 bg-white border-b border-navy-200 flex items-center justify-between px-4 shrink-0">
-          <h3 className="text-sm font-semibold text-navy-700">{t("Query Builder")}</h3>
+        <div className="h-12 bg-white border-b border-navy-200 flex items-center justify-between gap-2 px-4 shrink-0">
+          <h3 className="text-sm font-semibold text-navy-800 whitespace-nowrap">{t("Query Builder")}</h3>
           <div className="flex items-center gap-2">
             {showLimitWarning && (
               <span className="text-xs text-amber-600" data-testid="limit-warning">
@@ -649,3 +651,4 @@ export function QueryBuilder({
 }
 
 export default QueryBuilder
+
