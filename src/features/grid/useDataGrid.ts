@@ -202,7 +202,7 @@ export function createColumnDefs(tableInfo: TableInfo | null): ColumnDef<DataRow
 
   return tableInfo.columns.map((col: ColumnInfo) => ({
     id: col.name,
-    accessorKey: col.name,
+    accessorFn: (row) => row[col.name] as CellValue,
     header: col.name,
     meta: {
       type: col.type,
@@ -819,3 +819,4 @@ declare module '@tanstack/react-table' {
     rowHeight?: number;
   }
 }
+
